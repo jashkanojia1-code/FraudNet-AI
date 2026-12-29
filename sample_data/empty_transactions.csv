@@ -1,0 +1,7 @@
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$emptyCsv = "transaction_id,timestamp,source_account,destination_account,amount,currency,dataset_source`n"
+[System.IO.File]::WriteAllText(
+  "C:\Users\DELL\FraudNet-AI\sample_data\empty_transactions.csv",
+  $emptyCsv,
+  $utf8NoBom
+)
