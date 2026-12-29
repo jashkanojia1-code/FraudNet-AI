@@ -1,6 +1,8 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const store = require('./store/memoryStore');
+const transactionsRouter = require('./routes/transactions');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -29,10 +31,13 @@ app.get('/api/v1/health', (req, res) => {
   res.json({
     status: 'ok',
     service: 'FraudNet AI Backend',
-    transactionsLoaded: 0,
+    transactionsLoaded: store.getState().transactions.length,
     timestamp: new Date().toISOString()
   });
 });
+
+// API routes
+app.use('/api/v1/transactions', transactionsRouter);
 
 // 404 handler 
 app.use((req, res) => {
