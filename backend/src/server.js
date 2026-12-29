@@ -25,6 +25,15 @@ app.get('/status', (req, res) => {
   });
 });
 
+app.get('/api/v1/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'FraudNet AI Backend',
+    transactionsLoaded: 0,
+    timestamp: new Date().toISOString()
+  });
+});
+
 // 404 handler 
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });

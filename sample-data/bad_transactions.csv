@@ -1,0 +1,9 @@
+transaction_id,timestamp,source_account,destination_account,amount,currency,dataset_source,label
+BAD_001,2026-12-28T10:00:00Z,BANK_A:A1,BANK_A:A2,5000,INR,synthetic_bad,normal
+BAD_002,2026-12-28T10:05:00Z,BANK_A:A1,BANK_A:A2,-500,INR,synthetic_bad,normal
+BAD_003,2026-12-28T10:06:00Z,BANK_A:A1,BANK_A:A2,0,INR,synthetic_bad,normal
+BAD_004,2026-12-28T10:07:00Z,BANK_A:A1,BANK_A:A2,abc,INR,synthetic_bad,normal
+BAD_005,not-a-date,BANK_A:A1,BANK_A:A2,1000,INR,synthetic_bad,normal
+BAD_006,2026-12-28T10:08:00Z,BANK_A:A1,,1000,INR,synthetic_bad,normal
+BAD_001,2026-12-28T10:09:00Z,BANK_A:A3,BANK_A:A4,2000,INR,synthetic_bad,normal
+BAD_007,2026-12-28T10:10:00Z,,BANK_A:A4,2000,INR,synthetic_bad,normal
