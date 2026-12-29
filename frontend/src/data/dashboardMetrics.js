@@ -30,12 +30,31 @@ const SEVERITY_RANK = {
   critical: 4,
 };
 
+export function formatCurrency(amount, currency = 'INR') {
+  try {
+    return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', {
+      style: 'currency',
+      currency: currency || 'INR',
+      maximumFractionDigits: 0,
+    }).format(amount || 0);
+  } catch {
+    return `${currency || 'INR'} ${Number(amount || 0).toLocaleString()}`;
+  }
+}
+
 export function formatCurrencyINR(amount) {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
-  }).format(amount || 0);
+  return formatCurrency(amount, 'INR');
+}
+
+export function getCurrencySummary(transactions = []) {
+  const currencies = Array.from(
+    new Set(transactions.map((t) => String(t.currency || 'INR').toUpperCase()))
+  );
+  return {
+    primaryCurrency: currencies[0] || 'INR',
+    hasMixedCurrencies: currencies.length > 1,
+    currencies,
+  };
 }
 
 export function computeOverviewMetrics(transactions = [], detection = {}) {
