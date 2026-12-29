@@ -1,0 +1,544 @@
+{
+  "benchmark_disclaimer": "SYNTHETIC BENCHMARK ONLY: All datasets, pattern fixtures, and metrics are synthetically generated to validate detection logic and false-positive mitigation; they do not claim real-world banking fraud prevalence or production accuracy.",
+  "split_metadata": {
+    "split_timestamp_utc": "2026-12-04T00:00:00Z",
+    "train_transaction_count": 614,
+    "train_account_count": 214,
+    "test_transaction_count": 786,
+    "test_account_count": 273,
+    "label_separation": "strictly_account_level_separate_from_features"
+  },
+  "isolation_forest_metadata": {
+    "model_type": "IsolationForest",
+    "is_fitted": true,
+    "status_reason": "fitted_successfully",
+    "train_account_count": 214,
+    "feature_count": 34,
+    "feature_columns": [
+      "log1p_in_tx_count",
+      "log1p_out_tx_count",
+      "log1p_total_tx_count",
+      "log1p_unique_in_counterparties",
+      "log1p_unique_out_counterparties",
+      "log1p_unique_total_counterparties",
+      "in_counterparty_diversity",
+      "out_counterparty_diversity",
+      "top_in_counterparty_share",
+      "top_out_counterparty_share",
+      "bidirectional_counterparty_ratio",
+      "in_out_tx_balance",
+      "active_span_hours",
+      "tx_per_active_hour",
+      "log1p_max_in_tx_1h",
+      "log1p_max_out_tx_1h",
+      "log1p_max_unique_in_1h",
+      "log1p_max_unique_out_1h",
+      "log1p_max_in_tx_24h",
+      "log1p_max_out_tx_24h",
+      "in_burst_concentration_1h",
+      "out_burst_concentration_1h",
+      "in_interarrival_cv",
+      "out_interarrival_cv",
+      "in_amount_cv",
+      "out_amount_cv",
+      "round_amount_tx_ratio",
+      "net_retention_ratio",
+      "out_in_amount_symmetry",
+      "rapid_pass_through_inflow_ratio",
+      "rapid_pass_through_outflow_ratio",
+      "rapid_pass_through_min_ratio",
+      "rapid_pass_through_tx_fraction",
+      "rapid_forwarding_speed"
+    ],
+    "config": {
+      "n_estimators": 200,
+      "max_samples": "auto",
+      "contamination": 0.08,
+      "random_state": 42,
+      "min_fit_accounts": 15,
+      "min_scale_floor": 0.04
+    },
+    "score_direction": {
+      "raw_decision_function": "lower_or_negative_is_more_anomalous",
+      "raw_path_anomaly_index": "higher_is_more_anomalous (-score_samples)",
+      "anomaly_score_0_100": "higher_is_more_anomalous (logistic(-decision_function / train_scale) * 100)"
+    },
+    "contamination_assumption": "Configured contamination=0.08 places the unsupervised decision_function == 0.0 boundary (anomaly_score == 50.0) assuming that fraction of training accounts are structural outliers. It does not change relative anomaly ranking and is NOT a calibrated fraud probability.",
+    "is_calibrated_probability": false,
+    "train_neg_decision_summary": {
+      "min": -0.136402,
+      "p25": -0.123966,
+      "p50": -0.10078,
+      "p75": -0.050748,
+      "p95": 0.023709,
+      "max": 0.12044,
+      "scale": 0.054276
+    }
+  },
+  "minimum_test_matrix": {
+    "is_synthetic_benchmark": true,
+    "total_cases": 10,
+    "passed_cases": 10,
+    "pass_rate": 1.0,
+    "cases": [
+      {
+        "case": "fan_in",
+        "description": "6 distinct accounts send to 1 mule within 24m and mule rapidly forwards 95.6%.",
+        "passed": true,
+        "flagged_accounts": [
+          "BANK1:MULE_FANIN"
+        ],
+        "sample_account_scores": {
+          "BANK1:MULE_FANIN": {
+            "risk_score": 82.02,
+            "risk_band": "HIGH",
+            "pattern_types": [
+              "fan_in",
+              "rapid_forwarding"
+            ],
+            "mitigation_notes": []
+          }
+        }
+      },
+      {
+        "case": "fan_out",
+        "description": "1 account rapidly splits incoming lump sum to 7 distinct recipients in 21m.",
+        "passed": true,
+        "flagged_accounts": [
+          "BANK1:DIST_FANOUT"
+        ],
+        "sample_account_scores": {
+          "BANK1:DIST_FANOUT": {
+            "risk_score": 79.59,
+            "risk_band": "HIGH",
+            "pattern_types": [
+              "fan_out",
+              "rapid_forwarding"
+            ],
+            "mitigation_notes": []
+          }
+        }
+      },
+      {
+        "case": "layering",
+        "description": "Time-ordered 4-hop layering chain with plausible amount continuity.",
+        "passed": true,
+        "flagged_accounts": [
+          "BANK1:LAYER_A",
+          "BANK1:LAYER_B",
+          "BANK2:LAYER_C",
+          "BANK3:LAYER_D",
+          "BANK3:LAYER_E"
+        ],
+        "sample_account_scores": {
+          "BANK1:LAYER_A": {
+            "risk_score": 40.0,
+            "risk_band": "MEDIUM",
+            "pattern_types": [
+              "layering"
+            ],
+            "mitigation_notes": []
+          },
+          "BANK1:LAYER_B": {
+            "risk_score": 56.23,
+            "risk_band": "MEDIUM",
+            "pattern_types": [
+              "layering"
+            ],
+            "mitigation_notes": []
+          },
+          "BANK2:LAYER_C": {
+            "risk_score": 55.83,
+            "risk_band": "MEDIUM",
+            "pattern_types": [
+              "layering"
+            ],
+            "mitigation_notes": []
+          },
+          "BANK3:LAYER_D": {
+            "risk_score": 55.35,
+            "risk_band": "MEDIUM",
+            "pattern_types": [
+              "layering"
+            ],
+            "mitigation_notes": []
+          },
+          "BANK3:LAYER_E": {
+            "risk_score": 40.0,
+            "risk_band": "MEDIUM",
+            "pattern_types": [
+              "layering"
+            ],
+            "mitigation_notes": []
+          }
+        }
+      },
+      {
+        "case": "cycle",
+        "description": "Bounded chronological cycle A->B->C->A inside 1 hour window.",
+        "passed": true,
+        "flagged_accounts": [
+          "BANK1:CYC_A",
+          "BANK1:CYC_B",
+          "BANK2:CYC_C"
+        ],
+        "sample_account_scores": {
+          "BANK1:CYC_A": {
+            "risk_score": 50.14,
+            "risk_band": "MEDIUM",
+            "pattern_types": [
+              "cycle"
+            ],
+            "mitigation_notes": []
+          },
+          "BANK1:CYC_B": {
+            "risk_score": 59.18,
+            "risk_band": "MEDIUM",
+            "pattern_types": [
+              "cycle"
+            ],
+            "mitigation_notes": []
+          },
+          "BANK2:CYC_C": {
+            "risk_score": 59.14,
+            "risk_band": "MEDIUM",
+            "pattern_types": [
+              "cycle"
+            ],
+            "mitigation_notes": []
+          }
+        }
+      },
+      {
+        "case": "non_chronological_cycle_control",
+        "description": "Reverse-order timestamps A->B->C->A violate chronology; no cycle claim or rapid pass-through.",
+        "passed": true,
+        "flagged_accounts": [],
+        "sample_account_scores": {
+          "BANK1:NC_A": {
+            "risk_score": 22.36,
+            "risk_band": "LOW",
+            "pattern_types": [],
+            "mitigation_notes": []
+          },
+          "BANK1:NC_B": {
+            "risk_score": 14.57,
+            "risk_band": "LOW",
+            "pattern_types": [],
+            "mitigation_notes": []
+          },
+          "BANK2:NC_C": {
+            "risk_score": 14.57,
+            "risk_band": "LOW",
+            "pattern_types": [],
+            "mitigation_notes": []
+          }
+        }
+      },
+      {
+        "case": "rapid_forwarding",
+        "description": "Account receives 6,000 USD and forwards 95.8% within 10 minutes.",
+        "passed": true,
+        "flagged_accounts": [
+          "BANK1:RF_MULE"
+        ],
+        "sample_account_scores": {
+          "BANK1:RF_MULE": {
+            "risk_score": 50.18,
+            "risk_band": "MEDIUM",
+            "pattern_types": [
+              "rapid_forwarding"
+            ],
+            "mitigation_notes": []
+          },
+          "BANK1:RF_SRC": {
+            "risk_score": 5.64,
+            "risk_band": "LOW",
+            "pattern_types": [],
+            "mitigation_notes": []
+          },
+          "BANK2:RF_DST": {
+            "risk_score": 1.85,
+            "risk_band": "LOW",
+            "pattern_types": [],
+            "mitigation_notes": []
+          }
+        }
+      },
+      {
+        "case": "legitimate_high_volume_merchant",
+        "description": "Legitimate merchant with 36 customers over 54h and noisy fan-in signal; must remain LOW.",
+        "passed": true,
+        "flagged_accounts": [],
+        "sample_account_scores": {
+          "BANK1:MERCHANT_COFFEE": {
+            "risk_score": 21.28,
+            "risk_band": "LOW",
+            "pattern_types": [
+              "fan_in"
+            ],
+            "mitigation_notes": [
+              "Steady high-volume profile (37 counterparties over 53.5h, rapid pass-through=0.00, effective 1h burst=0.00); degree alone attenuated."
+            ]
+          }
+        }
+      },
+      {
+        "case": "legitimate_payroll_aggregator",
+        "description": "Legitimate payroll aggregator sending 14 regular identical payouts; must remain LOW.",
+        "passed": true,
+        "flagged_accounts": [],
+        "sample_account_scores": {
+          "BANK1:PAYROLL_ACCT": {
+            "risk_score": 26.73,
+            "risk_band": "LOW",
+            "pattern_types": [
+              "fan_out"
+            ],
+            "mitigation_notes": [
+              "Regular disbursement/payroll profile (1 funding source -> 14 recipients over 3.5h, amount CV=0.00, interval CV=0.00); degree alone attenuated."
+            ]
+          }
+        }
+      },
+      {
+        "case": "empty_dataset",
+        "description": "Valid CSV with headers and zero transaction rows produces clean empty state.",
+        "passed": true,
+        "flagged_accounts": [],
+        "sample_account_scores": {
+          "summary_status": "empty_dataset"
+        }
+      },
+      {
+        "case": "bad_csv",
+        "description": "Missing required column, invalid timestamp, and negative amount raise SchemaValidationError cleanly.",
+        "passed": true,
+        "flagged_accounts": [],
+        "sample_account_scores": {
+          "missing_column": true,
+          "invalid_timestamp": true,
+          "negative_amount": true
+        }
+      }
+    ]
+  },
+  "time_split_models": {
+    "naive_degree_baseline": {
+      "total_accounts": 273,
+      "positive_count": 25,
+      "negative_count": 248,
+      "positive_prevalence": 0.0916,
+      "threshold": 40.0,
+      "precision": 0.051,
+      "recall": 0.2,
+      "f1": 0.0813,
+      "pr_auc": 0.1084,
+      "tp": 5,
+      "fp": 93,
+      "tn": 155,
+      "fn": 20
+    },
+    "isolation_forest_unsupervised_only_at_60": {
+      "total_accounts": 273,
+      "positive_count": 25,
+      "negative_count": 248,
+      "positive_prevalence": 0.0916,
+      "threshold": 60.0,
+      "precision": 0.4,
+      "recall": 0.32,
+      "f1": 0.3556,
+      "pr_auc": 0.5627,
+      "tp": 8,
+      "fp": 12,
+      "tn": 236,
+      "fn": 17
+    },
+    "deterministic_risk_engine": {
+      "total_accounts": 273,
+      "positive_count": 25,
+      "negative_count": 248,
+      "positive_prevalence": 0.0916,
+      "threshold": 40.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "pr_auc": 1.0,
+      "tp": 25,
+      "fp": 0,
+      "tn": 248,
+      "fn": 0
+    },
+    "hybrid_risk_engine_medium_cutoff": {
+      "total_accounts": 273,
+      "positive_count": 25,
+      "negative_count": 248,
+      "positive_prevalence": 0.0916,
+      "threshold": 40.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "pr_auc": 1.0,
+      "tp": 25,
+      "fp": 0,
+      "tn": 248,
+      "fn": 0
+    },
+    "hybrid_risk_engine_high_cutoff": {
+      "total_accounts": 273,
+      "positive_count": 25,
+      "negative_count": 248,
+      "positive_prevalence": 0.0916,
+      "threshold": 70.0,
+      "precision": 1.0,
+      "recall": 0.12,
+      "f1": 0.2143,
+      "pr_auc": 1.0,
+      "tp": 3,
+      "fp": 0,
+      "tn": 248,
+      "fn": 22
+    }
+  },
+  "hard_negative_controls": {
+    "hard_negative_account_count": 10,
+    "naive_degree_false_positives": 10,
+    "isolation_forest_only_false_positives_at_60": 7,
+    "deterministic_false_positives": 0,
+    "hybrid_false_positives": 0,
+    "examples": [
+      {
+        "account_id": "BANK1:TE_MERCH_00",
+        "scenario_tag": "legit_high_volume_merchant",
+        "unique_total_counterparties": 36,
+        "naive_degree_score": 100.0,
+        "deterministic_score": 10.42,
+        "hybrid_score": 20.9,
+        "anomaly_score": 62.85,
+        "risk_band_hybrid": "LOW",
+        "mitigation_notes": [
+          "Steady high-volume profile (36 counterparties over 67.2h, rapid pass-through=0.00, effective 1h burst=0.00); degree alone attenuated."
+        ]
+      },
+      {
+        "account_id": "BANK1:TE_MERCH_01",
+        "scenario_tag": "legit_high_volume_merchant",
+        "unique_total_counterparties": 22,
+        "naive_degree_score": 100.0,
+        "deterministic_score": 0.0,
+        "hybrid_score": 8.6,
+        "anomaly_score": 43.0,
+        "risk_band_hybrid": "LOW",
+        "mitigation_notes": [
+          "Steady high-volume profile (22 counterparties over 66.9h, rapid pass-through=0.00, effective 1h burst=0.00); degree alone attenuated."
+        ]
+      },
+      {
+        "account_id": "BANK1:TE_MERCH_02",
+        "scenario_tag": "legit_high_volume_merchant",
+        "unique_total_counterparties": 30,
+        "naive_degree_score": 100.0,
+        "deterministic_score": 10.42,
+        "hybrid_score": 18.94,
+        "anomaly_score": 53.04,
+        "risk_band_hybrid": "LOW",
+        "mitigation_notes": [
+          "Steady high-volume profile (30 counterparties over 67.0h, rapid pass-through=0.00, effective 1h burst=0.00); degree alone attenuated."
+        ]
+      },
+      {
+        "account_id": "BANK1:TE_MERCH_03",
+        "scenario_tag": "legit_high_volume_merchant",
+        "unique_total_counterparties": 35,
+        "naive_degree_score": 100.0,
+        "deterministic_score": 0.0,
+        "hybrid_score": 12.56,
+        "anomaly_score": 62.8,
+        "risk_band_hybrid": "LOW",
+        "mitigation_notes": [
+          "Steady high-volume profile (35 counterparties over 67.1h, rapid pass-through=0.00, effective 1h burst=0.00); degree alone attenuated."
+        ]
+      },
+      {
+        "account_id": "BANK1:TE_MERCH_04",
+        "scenario_tag": "legit_high_volume_merchant",
+        "unique_total_counterparties": 20,
+        "naive_degree_score": 100.0,
+        "deterministic_score": 10.42,
+        "hybrid_score": 16.96,
+        "anomaly_score": 43.13,
+        "risk_band_hybrid": "LOW",
+        "mitigation_notes": [
+          "Steady high-volume profile (20 counterparties over 66.6h, rapid pass-through=0.00, effective 1h burst=0.00); degree alone attenuated."
+        ]
+      },
+      {
+        "account_id": "BANK1:TE_MERCH_05",
+        "scenario_tag": "legit_high_volume_merchant",
+        "unique_total_counterparties": 37,
+        "naive_degree_score": 100.0,
+        "deterministic_score": 0.0,
+        "hybrid_score": 12.35,
+        "anomaly_score": 61.75,
+        "risk_band_hybrid": "LOW",
+        "mitigation_notes": [
+          "Steady high-volume profile (37 counterparties over 67.0h, rapid pass-through=0.00, effective 1h burst=0.00); degree alone attenuated."
+        ]
+      },
+      {
+        "account_id": "BANK1:TE_PAYROLL_00",
+        "scenario_tag": "legit_payroll_aggregator",
+        "unique_total_counterparties": 11,
+        "naive_degree_score": 55.0,
+        "deterministic_score": 16.88,
+        "hybrid_score": 27.63,
+        "anomaly_score": 70.62,
+        "risk_band_hybrid": "LOW",
+        "mitigation_notes": [
+          "Regular disbursement/payroll profile (1 funding source -> 10 recipients over 2.5h, amount CV=0.00, interval CV=0.00); degree alone attenuated."
+        ]
+      },
+      {
+        "account_id": "BANK1:TE_PAYROLL_01",
+        "scenario_tag": "legit_payroll_aggregator",
+        "unique_total_counterparties": 15,
+        "naive_degree_score": 75.0,
+        "deterministic_score": 7.13,
+        "hybrid_score": 18.79,
+        "anomaly_score": 65.43,
+        "risk_band_hybrid": "LOW",
+        "mitigation_notes": [
+          "Regular disbursement/payroll profile (1 funding source -> 14 recipients over 3.5h, amount CV=0.00, interval CV=0.00); degree alone attenuated."
+        ]
+      },
+      {
+        "account_id": "BANK1:TE_PAYROLL_02",
+        "scenario_tag": "legit_payroll_aggregator",
+        "unique_total_counterparties": 17,
+        "naive_degree_score": 85.0,
+        "deterministic_score": 16.67,
+        "hybrid_score": 29.32,
+        "anomaly_score": 79.9,
+        "risk_band_hybrid": "LOW",
+        "mitigation_notes": [
+          "Regular disbursement/payroll profile (1 funding source -> 16 recipients over 4.0h, amount CV=0.00, interval CV=0.00); degree alone attenuated."
+        ]
+      },
+      {
+        "account_id": "BANK1:TE_PAYROLL_03",
+        "scenario_tag": "legit_payroll_aggregator",
+        "unique_total_counterparties": 14,
+        "naive_degree_score": 70.0,
+        "deterministic_score": 7.16,
+        "hybrid_score": 18.49,
+        "anomaly_score": 63.8,
+        "risk_band_hybrid": "LOW",
+        "mitigation_notes": [
+          "Regular disbursement/payroll profile (1 funding source -> 13 recipients over 3.2h, amount CV=0.00, interval CV=0.00); degree alone attenuated."
+        ]
+      }
+    ]
+  },
+  "false_positives_hybrid": [],
+  "false_negatives_hybrid": []
+}
