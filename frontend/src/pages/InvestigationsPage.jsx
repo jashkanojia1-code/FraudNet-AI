@@ -97,10 +97,9 @@ export default function InvestigationsPage({
 
   return (
     <div className="p-6 space-y-4 max-w-[1440px] mx-auto">
-      {/* Top Toolbar */}
-      <div className="rounded-md border border-[#27272A] bg-[#111113] p-3.5 space-y-3">
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex flex-wrap rounded-md border border-[#27272A] bg-[#09090B] p-1 gap-1">
+          <div className="inline-flex flex-wrap rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1 gap-1">
             {INV_TABS.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -109,10 +108,10 @@ export default function InvestigationsPage({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  className={`motion-press inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium cursor-pointer ${
                     active
-                      ? 'bg-[#18181B] text-[#FAFAFA] border border-[#27272A]'
-                      : 'text-[#A1A1AA] hover:text-[#FAFAFA] border border-transparent'
+                      ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -126,14 +125,14 @@ export default function InvestigationsPage({
             type="button"
             onClick={() => exportInvestigationsCSV(suspiciousProfiles, caseState, investigator, dataMode)}
             disabled={suspiciousProfiles.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#FAFAFA] bg-[#FAFAFA] px-3 py-1.5 text-xs font-semibold text-[#09090B] hover:bg-[#E4E4E7] disabled:opacity-40 cursor-pointer"
+            className="motion-press inline-flex items-center gap-1.5 rounded-md border border-[var(--accent-bg)] bg-[var(--accent-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-fg)] hover:opacity-90 disabled:opacity-40 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
             Export CSV Report
           </button>
         </div>
 
-        <div className="pt-2 border-t border-[#27272A] flex flex-wrap items-end justify-between gap-3">
+        <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap items-end justify-between gap-3">
           <CoolInput
             label="Filter by ID"
             value={searchQuery}
@@ -146,7 +145,6 @@ export default function InvestigationsPage({
         </div>
       </div>
 
-      {/* Tab 1: Suspicious Accounts */}
       {activeTab === 'accounts' && (
         filteredProfiles.length === 0 ? (
           <EmptyState
@@ -155,11 +153,11 @@ export default function InvestigationsPage({
             description="Adjust the severity filter or search query, or run detection on a populated dataset."
           />
         ) : (
-          <div className="rounded-md border border-[#27272A] bg-[#111113] overflow-hidden">
+          <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#27272A] text-[#A1A1AA] font-medium">
+                  <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium">
                     <th className="px-4 py-2.5">Account ID</th>
                     <th className="px-4 py-2.5">Risk</th>
                     <th className="px-4 py-2.5">Score</th>
@@ -169,25 +167,25 @@ export default function InvestigationsPage({
                     <th className="px-4 py-2.5 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#27272A]">
+                <tbody className="divide-y divide-[var(--border-subtle)]">
                   {filteredProfiles.map((p) => {
                     const entry = caseState[p.accountId] || {};
                     const status = entry.status || 'Pending Review';
                     return (
-                      <tr key={p.accountId} className="hover:bg-[#18181B] transition-colors h-[44px]">
-                        <td className="px-4 py-2 font-mono font-semibold text-[#FAFAFA]">
+                      <tr key={p.accountId} className="hover:bg-[var(--bg-elevated)] transition-colors h-[44px]">
+                        <td className="px-4 py-2 font-mono font-semibold text-[var(--text-primary)]">
                           {p.accountId}
                         </td>
                         <td className="px-4 py-2">
                           <RiskBadge severity={p.riskCategory} />
                         </td>
-                        <td className="px-4 py-2 font-mono tabular-nums text-[#FAFAFA]">
+                        <td className="px-4 py-2 font-mono tabular-nums text-[var(--text-primary)]">
                           {p.overallScore}/100
                         </td>
-                        <td className="px-4 py-2 font-mono text-[#A1A1AA]">
+                        <td className="px-4 py-2 font-mono text-[var(--text-secondary)]">
                           {p.patterns.join(', ')}
                         </td>
-                        <td className="px-4 py-2 text-[#A1A1AA]">{status}</td>
+                        <td className="px-4 py-2 text-[var(--text-secondary)]">{status}</td>
                         <td className="px-4 py-2">
                           <FancyCheckbox
                             checked={!!entry.reviewed}
@@ -201,7 +199,7 @@ export default function InvestigationsPage({
                           <button
                             type="button"
                             onClick={() => setActiveAccountId(p.accountId)}
-                            className="rounded-md border border-[#27272A] bg-[#09090B] px-2.5 py-1 text-xs font-medium text-[#FAFAFA] hover:bg-[#27272A] cursor-pointer"
+                            className="motion-press rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-hover)] cursor-pointer"
                           >
                             Investigate
                           </button>
@@ -216,7 +214,6 @@ export default function InvestigationsPage({
         )
       )}
 
-      {/* Tab 2: Suspicious Transactions */}
       {activeTab === 'transactions' && (
         suspiciousTransactions.length === 0 ? (
           <EmptyState
@@ -225,11 +222,11 @@ export default function InvestigationsPage({
             description="Transactions linked to flagged fraud patterns will appear here."
           />
         ) : (
-          <div className="rounded-md border border-[#27272A] bg-[#111113] overflow-hidden">
+          <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#27272A] text-[#A1A1AA] font-medium">
+                  <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium">
                     <th className="px-4 py-2.5">TXN ID</th>
                     <th className="px-4 py-2.5">Source → Destination</th>
                     <th className="px-4 py-2.5">Amount</th>
@@ -238,18 +235,18 @@ export default function InvestigationsPage({
                     <th className="px-4 py-2.5">Severity</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#27272A] font-mono tabular-nums">
+                <tbody className="divide-y divide-[var(--border-subtle)] font-mono tabular-nums">
                   {suspiciousTransactions.map((tx) => (
-                    <tr key={tx.transaction_id} className="hover:bg-[#18181B] transition-colors h-[42px]">
-                      <td className="px-4 py-2 text-[#FAFAFA] font-semibold">{tx.transaction_id}</td>
-                      <td className="px-4 py-2 text-[#A1A1AA]">
+                    <tr key={tx.transaction_id} className="hover:bg-[var(--bg-elevated)] transition-colors h-[42px]">
+                      <td className="px-4 py-2 text-[var(--text-primary)] font-semibold">{tx.transaction_id}</td>
+                      <td className="px-4 py-2 text-[var(--text-secondary)]">
                         {tx.source_account} → {tx.destination_account}
                       </td>
-                      <td className="px-4 py-2 text-[#FAFAFA]">{formatCurrencyINR(tx.amount)}</td>
-                      <td className="px-4 py-2 text-[#71717A]">
+                      <td className="px-4 py-2 text-[var(--text-primary)]">{formatCurrencyINR(tx.amount)}</td>
+                      <td className="px-4 py-2 text-[var(--text-muted)]">
                         {new Date(tx.timestamp).toLocaleString()}
                       </td>
-                      <td className="px-4 py-2 text-[#A1A1AA]">{tx.patterns.join(', ')}</td>
+                      <td className="px-4 py-2 text-[var(--text-secondary)]">{tx.patterns.join(', ')}</td>
                       <td className="px-4 py-2">
                         <RiskBadge severity={tx.severity} />
                       </td>
@@ -262,7 +259,6 @@ export default function InvestigationsPage({
         )
       )}
 
-      {/* Tab 3: Detected Networks */}
       {activeTab === 'networks' && (
         networks.length === 0 ? (
           <EmptyState
@@ -275,11 +271,18 @@ export default function InvestigationsPage({
             {networks.map((net) => (
               <div
                 key={net.network_id}
-                className="rounded-md border border-[#27272A] bg-[#111113] p-4 space-y-3"
+                className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-hover)] transition-colors p-4 space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold font-mono text-[#FAFAFA]">{net.network_id}</span>
-                  <span className="rounded-md border border-[#7C2D12] bg-[rgba(249,115,22,0.10)] px-2 py-0.5 text-[11px] font-mono tabular-nums text-[#FB923C]">
+                  <span className="text-sm font-semibold font-mono text-[var(--text-primary)]">{net.network_id}</span>
+                  <span
+                    className="rounded-md border px-2 py-0.5 text-[11px] font-mono tabular-nums"
+                    style={{
+                      borderColor: 'var(--risk-high-border)',
+                      backgroundColor: 'var(--risk-high-bg)',
+                      color: 'var(--risk-high-text)',
+                    }}
+                  >
                     {net.alert_count} alerts
                   </span>
                 </div>
@@ -289,7 +292,7 @@ export default function InvestigationsPage({
                       key={acc}
                       type="button"
                       onClick={() => setActiveAccountId(acc)}
-                      className="rounded-md border border-[#27272A] bg-[#09090B] px-2 py-1 text-[11px] font-mono text-[#A1A1AA] hover:text-[#FAFAFA] cursor-pointer"
+                      className="motion-press rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-[11px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] cursor-pointer"
                     >
                       {acc}
                     </button>
@@ -301,7 +304,6 @@ export default function InvestigationsPage({
         )
       )}
 
-      {/* Investigation Dossier Modal */}
       <AccountInvestigationModal
         profile={activeProfile}
         caseEntry={activeAccountId ? caseState[activeAccountId] : null}

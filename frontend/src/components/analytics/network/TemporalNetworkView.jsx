@@ -1,10 +1,61 @@
 import cytoscape from 'cytoscape';
 import { Clock, Pause, Play, RotateCcw, Zap } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useTheme } from '../../../context/ThemeContext';
 import { formatCurrencyINR } from '../../../data/dashboardMetrics';
 import { EmptyState } from '../../ui/StateViews';
 
+function buildTemporalStyle(palette) {
+  return [
+    {
+      selector: 'node',
+      style: {
+        'background-color': palette.surface,
+        'border-width': 1.5,
+        'border-color': palette.riskNormal.border,
+        label: 'data(label)',
+        color: palette.textPrimary,
+        'font-family': 'JetBrains Mono, monospace',
+        'font-size': '10px',
+        'text-valign': 'bottom',
+        'text-margin-y': 5,
+        width: 30,
+        height: 30,
+      },
+    },
+    {
+      selector: 'node[?isSpike]',
+      style: {
+        'background-color': palette.riskHigh.nodeBg,
+        'border-color': palette.riskHigh.text,
+        'border-width': 2.5,
+      },
+    },
+    {
+      selector: 'edge',
+      style: {
+        width: 1.5,
+        'line-color': palette.riskNormal.border,
+        'target-arrow-color': palette.riskNormal.border,
+        'target-arrow-shape': 'triangle',
+        'curve-style': 'bezier',
+      },
+    },
+    {
+      selector: 'edge[?isLatest]',
+      style: {
+        width: 3,
+        'line-color': palette.primaryBlue,
+        'target-arrow-color': palette.primaryBlue,
+      },
+    },
+  ];
+}
+
 export default function TemporalNetworkView({ slices }) {
+  const { palette } = useTheme();
+  const paletteRef = useRef(palette);
+
   const [stepIdx, setStepIdx] = useState(() => Math.max(0, slices.length - 1));
   const [playing, setPlaying] = useState(false);
   const containerRef = useRef(null);
@@ -55,50 +106,7 @@ export default function TemporalNetworkView({ slices }) {
     const cy = cytoscape({
       container: containerRef.current,
       elements,
-      style: [
-        {
-          selector: 'node',
-          style: {
-            'background-color': '#111113',
-            'border-width': 1.5,
-            'border-color': '#334155',
-            label: 'data(label)',
-            color: '#FAFAFA',
-            'font-family': 'JetBrains Mono, monospace',
-            'font-size': '10px',
-            'text-valign': 'bottom',
-            'text-margin-y': 5,
-            width: 30,
-            height: 30,
-          },
-        },
-        {
-          selector: 'node[?isSpike]',
-          style: {
-            'background-color': '#1C110B',
-            'border-color': '#FB923C',
-            'border-width': 2.5,
-          },
-        },
-        {
-          selector: 'edge',
-          style: {
-            width: 1.5,
-            'line-color': '#3F3F46',
-            'target-arrow-color': '#3F3F46',
-            'target-arrow-shape': 'triangle',
-            'curve-style': 'bezier',
-          },
-        },
-        {
-          selector: 'edge[?isLatest]',
-          style: {
-            width: 3,
-            'line-color': '#3B82F6',
-            'target-arrow-color': '#3B82F6',
-          },
-        },
-      ],
+      style: buildTemporalStyle(paletteRef.current),
       layout: { name: 'circle', padding: 36, animate: false },
     });
 
@@ -110,6 +118,13 @@ export default function TemporalNetworkView({ slices }) {
       cyRef.current = null;
     };
   }, [activeSlice]);
+
+  useEffect(() => {
+    paletteRef.current = palette;
+    const cy = cyRef.current;
+    if (!cy) return;
+    cy.style().fromJson(buildTemporalStyle(palette)).update();
+  }, [palette]);
 
   if (!activeSlice) {
     return (
@@ -123,7 +138,7 @@ export default function TemporalNetworkView({ slices }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-md border border-[#27272A] bg-[#111113] p-4 space-y-3">
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
@@ -132,7 +147,7 @@ export default function TemporalNetworkView({ slices }) {
                 if (!playing && safeIdx >= slices.length - 1) setStepIdx(0);
                 setPlaying((p) => !p);
               }}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#FAFAFA] bg-[#FAFAFA] px-3 py-1.5 text-xs font-semibold text-[#09090B] hover:bg-[#E4E4E7] cursor-pointer"
+              className="motion-press inline-flex items-center gap-1.5 rounded-md border border-[var(--accent-bg)] bg-[var(--accent-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-fg)] cursor-pointer"
             >
               {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               {playing ? 'Pause' : 'Play'}
@@ -144,14 +159,14 @@ export default function TemporalNetworkView({ slices }) {
                 setPlaying(false);
                 setStepIdx(0);
               }}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#27272A] bg-[#18181B] px-2.5 py-1.5 text-xs text-[#A1A1AA] hover:text-[#FAFAFA] cursor-pointer"
+              className="motion-press inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset
             </button>
           </div>
 
-          <div className="text-xs font-mono tabular-nums text-[#FAFAFA]">
+          <div className="text-xs font-mono tabular-nums text-[var(--text-primary)]">
             Step {activeSlice.step}/{slices.length} · {new Date(activeSlice.timestamp).toLocaleString()}
           </div>
         </div>
@@ -169,14 +184,14 @@ export default function TemporalNetworkView({ slices }) {
         />
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
-          <span className="text-[#A1A1AA]">
-            New edge: <strong className="text-[#3B82F6]">{activeSlice.latestTx.transaction_id}</strong> (
+          <span className="text-[var(--text-secondary)]">
+            New edge: <strong style={{ color: palette.primaryBlue }}>{activeSlice.latestTx.transaction_id}</strong> (
             {activeSlice.latestTx.source_account} → {activeSlice.latestTx.destination_account},{' '}
             {formatCurrencyINR(activeSlice.latestTx.amount)})
           </span>
 
           {activeSlice.spikeAccounts.length > 0 && (
-            <span className="inline-flex items-center gap-1 text-[#FB923C]">
+            <span className="inline-flex items-center gap-1" style={{ color: palette.riskHigh.text }}>
               <Zap className="w-3.5 h-3.5" strokeWidth={1.5} />
               Activity spikes: {activeSlice.spikeAccounts.join(', ')}
             </span>
@@ -184,7 +199,7 @@ export default function TemporalNetworkView({ slices }) {
         </div>
       </div>
 
-      <div className="rounded-md border border-[#27272A] bg-[#09090B] p-3">
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
         <div ref={containerRef} className="w-full h-[400px]" />
       </div>
     </div>

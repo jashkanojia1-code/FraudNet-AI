@@ -34,17 +34,16 @@ export default function RiskAnalysisPage({ transactions, detection, dataMode }) 
 
   return (
     <div className="p-6 space-y-5 max-w-[1440px] mx-auto">
-      {/* Account Selector Strip */}
-      <div className="rounded-md border border-[#27272A] bg-[#111113] p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <label htmlFor="risk-account-select" className="text-xs font-medium text-[#A1A1AA]">
+          <label htmlFor="risk-account-select" className="text-xs font-medium text-[var(--text-secondary)]">
             Selected Account
           </label>
           <select
             id="risk-account-select"
             value={activeProfile?.accountId || ''}
             onChange={(e) => setSelectedId(e.target.value)}
-            className="h-[34px] rounded-md border border-[#27272A] bg-[#09090B] px-3 text-xs font-mono text-[#FAFAFA] focus:outline-none focus:border-[#3B82F6]"
+            className="h-[34px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs font-mono text-[var(--text-primary)] focus:outline-none focus:border-[#3B82F6]"
           >
             {profiles.map((p) => (
               <option key={p.accountId} value={p.accountId}>
@@ -55,12 +54,11 @@ export default function RiskAnalysisPage({ transactions, detection, dataMode }) 
           {activeProfile && <RiskBadge severity={activeProfile.riskCategory} />}
         </div>
 
-        <span className="text-[11px] font-mono tabular-nums text-[#71717A]">
+        <span className="text-[11px] font-mono tabular-nums text-[var(--text-muted)]">
           {profiles.length} accounts scored · {dataMode === 'mock' ? 'Illustrative Rule-Based Mock' : 'Rule-Based Engine'}
         </span>
       </div>
 
-      {/* Account Risk Heatmap */}
       <AccountRiskHeatmap
         xLabels={heatmap.xLabels}
         yLabels={heatmap.yLabels}
@@ -68,7 +66,6 @@ export default function RiskAnalysisPage({ transactions, detection, dataMode }) 
         onSelectAccount={setSelectedId}
       />
 
-      {/* Split Breakdown + Explainable Report */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-5">
           <RiskScoreBreakdownChart profile={activeProfile} dataMode={dataMode} />

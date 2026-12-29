@@ -86,10 +86,9 @@ export default function NetworkExplorerPage({ transactions, detection }) {
 
   return (
     <div className="p-6 space-y-4 max-w-[1440px] mx-auto">
-      {/* Sub-navigation + Filter Controls */}
-      <div className="rounded-md border border-[#27272A] bg-[#111113] p-3.5 space-y-3">
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-md border border-[#27272A] bg-[#09090B] p-1 gap-1">
+          <div className="inline-flex rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1 gap-1">
             {SUB_TABS.map((tab) => {
               const Icon = tab.icon;
               const active = subTab === tab.id;
@@ -98,16 +97,16 @@ export default function NetworkExplorerPage({ transactions, detection }) {
                   key={tab.id}
                   type="button"
                   onClick={() => setSubTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  className={`motion-press inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium cursor-pointer ${
                     active
-                      ? 'bg-[#18181B] text-[#FAFAFA] border border-[#27272A]'
-                      : 'text-[#A1A1AA] hover:text-[#FAFAFA] border border-transparent'
+                      ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" strokeWidth={1.5} />
                   {tab.label}
                   {tab.id === 'cycles' && (
-                    <span className="font-mono tabular-nums text-[10px] text-[#71717A]">
+                    <span className="font-mono tabular-nums text-[10px] text-[var(--text-muted)]">
                       ({cycles.length})
                     </span>
                   )}
@@ -119,7 +118,7 @@ export default function NetworkExplorerPage({ transactions, detection }) {
           <button
             type="button"
             onClick={handleResetAll}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#27272A] bg-[#18181B] px-2.5 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#FAFAFA] cursor-pointer"
+            className="motion-press inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
             Reset Filters
@@ -127,7 +126,7 @@ export default function NetworkExplorerPage({ transactions, detection }) {
         </div>
 
         {subTab === 'graph' && (
-          <div className="pt-2 border-t border-[#27272A] flex flex-wrap items-end gap-4">
+          <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap items-end gap-4">
             <CoolInput
               label="Search Account ID"
               value={searchQuery}
@@ -136,14 +135,14 @@ export default function NetworkExplorerPage({ transactions, detection }) {
             />
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="risk-filter" className="text-xs font-medium text-[#A1A1AA]">
+              <label htmlFor="risk-filter" className="text-xs font-medium text-[var(--text-secondary)]">
                 Risk Level
               </label>
               <select
                 id="risk-filter"
                 value={riskFilter}
                 onChange={(e) => setRiskFilter(e.target.value)}
-                className="h-[34px] rounded-md border border-[#27272A] bg-[#09090B] px-2.5 text-xs text-[#FAFAFA] focus:outline-none focus:border-[#3B82F6]"
+                className="h-[34px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#3B82F6]"
               >
                 <option value="all">All Risk Tiers</option>
                 <option value="high_critical">High + Critical</option>
@@ -155,7 +154,7 @@ export default function NetworkExplorerPage({ transactions, detection }) {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="min-amt" className="text-xs font-medium text-[#A1A1AA]">
+              <label htmlFor="min-amt" className="text-xs font-medium text-[var(--text-secondary)]">
                 Min Amount (INR)
               </label>
               <input
@@ -165,7 +164,7 @@ export default function NetworkExplorerPage({ transactions, detection }) {
                 step={1000}
                 value={minAmount}
                 onChange={(e) => setMinAmount(e.target.value)}
-                className="h-[34px] w-32 rounded-md border border-[#27272A] bg-[#09090B] px-2.5 text-xs font-mono tabular-nums text-[#FAFAFA] focus:outline-none focus:border-[#3B82F6]"
+                className="h-[34px] w-32 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-mono tabular-nums text-[var(--text-primary)] focus:outline-none focus:border-[#3B82F6]"
               />
             </div>
 
@@ -180,7 +179,6 @@ export default function NetworkExplorerPage({ transactions, detection }) {
         )}
       </div>
 
-      {/* Active Sub-View */}
       {subTab === 'graph' && (
         nodes.length === 0 ? (
           <EmptyState
@@ -191,7 +189,7 @@ export default function NetworkExplorerPage({ transactions, detection }) {
               <button
                 type="button"
                 onClick={handleResetAll}
-                className="rounded-md border border-[#27272A] bg-[#18181B] px-3 py-1.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#27272A] cursor-pointer"
+                className="motion-press rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)] cursor-pointer"
               >
                 Reset Graph Filters
               </button>

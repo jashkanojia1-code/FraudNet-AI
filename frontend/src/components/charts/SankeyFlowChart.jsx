@@ -1,10 +1,12 @@
 import * as echarts from 'echarts';
 import { GitMerge } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { useTheme } from '../../context/ThemeContext';
 import { formatCurrencyINR } from '../../data/dashboardMetrics';
 import { EmptyState } from '../ui/StateViews';
 
 export default function SankeyFlowChart({ nodes, links }) {
+  const { palette } = useTheme();
   const chartRef = useRef(null);
 
   useEffect(() => {
@@ -12,16 +14,25 @@ export default function SankeyFlowChart({ nodes, links }) {
 
     const chart = echarts.init(chartRef.current);
 
+    const themedNodes = nodes.map((n) => ({
+      ...n,
+      itemStyle: {
+        color: n.name.endsWith('(return)') ? palette.riskCritical.text : palette.elevated,
+        borderColor: n.name.endsWith('(return)') ? palette.riskCritical.border : palette.borderHover,
+        borderWidth: 1,
+      },
+    }));
+
     chart.setOption({
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'item',
         triggerOn: 'mousemove',
-        backgroundColor: '#111113',
-        borderColor: '#27272A',
+        backgroundColor: palette.surface,
+        borderColor: palette.borderSubtle,
         borderWidth: 1,
         textStyle: {
-          color: '#FAFAFA',
+          color: palette.textPrimary,
           fontFamily: 'JetBrains Mono, monospace',
           fontSize: 12,
         },
@@ -41,10 +52,10 @@ export default function SankeyFlowChart({ nodes, links }) {
           nodeGap: 14,
           nodeWidth: 14,
           draggable: true,
-          data: nodes,
+          data: themedNodes,
           links,
           label: {
-            color: '#FAFAFA',
+            color: palette.textPrimary,
             fontFamily: 'JetBrains Mono, monospace',
             fontSize: 11,
           },
@@ -64,7 +75,7 @@ export default function SankeyFlowChart({ nodes, links }) {
       observer.disconnect();
       chart.dispose();
     };
-  }, [nodes, links]);
+  }, [nodes, links, palette]);
 
   if (nodes.length === 0 || links.length === 0) {
     return (
@@ -77,20 +88,26 @@ export default function SankeyFlowChart({ nodes, links }) {
   }
 
   return (
-    <div className="rounded-md border border-[#27272A] bg-[#111113] p-4 space-y-3">
+    <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-[#FAFAFA]">Sankey Money Flow</h3>
-          <p className="text-xs text-[#71717A]">
-            Origin → intermediary → destination flow. Circular return edges are labelled <span className="font-mono text-[#F87171]">(return)</span>.
+          <h3 className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
+            Sankey Money Flow
+          </h3>
+          <p className="text-xs text-[var(--text-muted)]">
+            Origin → intermediary → destination flow. Circular return edges are labelled{' '}
+            <span className="font-mono" style={{ color: palette.riskCritical.text }}>
+              (return)
+            </span>
+            .
           </p>
         </div>
-        <div className="flex items-center gap-3 text-[11px] font-mono text-[#A1A1AA]">
+        <div className="flex items-center gap-3 text-[11px] font-mono text-[var(--text-secondary)]">
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-1.5 rounded bg-[#FB923C]" /> Suspicious flow
+            <span className="w-2.5 h-1.5 rounded" style={{ backgroundColor: palette.riskHigh.text }} /> Suspicious flow
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-1.5 rounded bg-[#3B82F6]" /> Standard flow
+            <span className="w-2.5 h-1.5 rounded" style={{ backgroundColor: palette.primaryBlue }} /> Standard flow
           </span>
         </div>
       </div>

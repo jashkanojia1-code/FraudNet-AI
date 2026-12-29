@@ -36,17 +36,17 @@ const StyledWrapper = styled.div`
   .error-alert {
     border-radius: 6px;
     padding: 0.75rem 1rem;
-    background-color: rgba(239, 68, 68, 0.10);
-    border: 1px solid #7f1d1d;
+    background-color: var(--risk-critical-bg);
+    border: 1px solid var(--risk-critical-border);
   }
-  .error-svg { color: #f87171; width: 1.15rem; height: 1.15rem; margin-top: 1px; }
-  .error-prompt-heading { color: #f87171; font-size: 0.8125rem; font-weight: 600; margin: 0; }
+  .error-svg { color: var(--risk-critical-text); width: 1.15rem; height: 1.15rem; margin-top: 1px; }
+  .error-prompt-heading { color: var(--risk-critical-text); font-size: 0.8125rem; font-weight: 600; margin: 0; }
   .error-prompt-container { display: flex; flex-direction: column; margin-left: 0.65rem; }
   .error-prompt-list {
     margin-top: 0.35rem;
     padding-left: 1.1rem;
     list-style-type: disc;
-    color: #fca5a5;
+    color: var(--risk-critical-text);
     font-size: 0.75rem;
     font-family: "JetBrains Mono", monospace;
     font-variant-numeric: tabular-nums;

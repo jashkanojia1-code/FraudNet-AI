@@ -27,20 +27,21 @@ const StyledWrapper = styled.div`
   }
   .coolinput label.text {
     font-size: 0.75rem;
-    color: #a1a1aa;
+    color: var(--text-secondary);
     font-weight: 500;
   }
   .coolinput input[type="text"].input {
     padding: 7px 10px;
     font-size: 0.8125rem;
     font-family: "JetBrains Mono", monospace;
-    border: 1px solid #27272a;
+    border: 1px solid var(--border-subtle);
     border-radius: 6px;
-    background: #09090b;
-    color: #fafafa;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    transition: border-color 150ms ease;
   }
   .coolinput input[type="text"].input::placeholder {
-    color: #71717a;
+    color: var(--text-muted);
   }
   .coolinput input[type="text"].input:focus {
     outline: none;

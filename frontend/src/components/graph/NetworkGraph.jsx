@@ -1,6 +1,97 @@
 import cytoscape from 'cytoscape';
 import { Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { useTheme } from '../../context/ThemeContext';
+
+function buildNetworkStyle(palette) {
+  return [
+    {
+      selector: 'node',
+      style: {
+        'background-color': palette.riskNormal.nodeBg,
+        'border-width': 1.5,
+        'border-color': palette.riskNormal.border,
+        label: 'data(label)',
+        color: palette.textPrimary,
+        'font-family': 'JetBrains Mono, monospace',
+        'font-size': '10px',
+        'text-valign': 'bottom',
+        'text-margin-y': 6,
+        width: 'data(size)',
+        height: 'data(size)',
+      },
+    },
+    {
+      selector: 'node[risk="medium"]',
+      style: {
+        'background-color': palette.riskMedium.nodeBg,
+        'border-color': palette.riskMedium.text,
+      },
+    },
+    {
+      selector: 'node[risk="high"]',
+      style: {
+        'background-color': palette.riskHigh.nodeBg,
+        'border-color': palette.riskHigh.text,
+      },
+    },
+    {
+      selector: 'node[risk="critical"]',
+      style: {
+        'background-color': palette.riskCritical.nodeBg,
+        'border-color': palette.riskCritical.text,
+      },
+    },
+    {
+      selector: 'edge',
+      style: {
+        width: 'data(width)',
+        'line-color': palette.riskNormal.border,
+        'target-arrow-color': palette.riskNormal.border,
+        'target-arrow-shape': 'triangle',
+        'arrow-scale': 0.85,
+        'curve-style': 'bezier',
+        opacity: 0.75,
+      },
+    },
+    {
+      selector: 'edge[?isSuspicious]',
+      style: {
+        'line-color': palette.riskHigh.text,
+        'target-arrow-color': palette.riskHigh.text,
+        opacity: 0.9,
+      },
+    },
+    {
+      selector: 'edge[severity="critical"]',
+      style: {
+        'line-color': palette.riskCritical.text,
+        'target-arrow-color': palette.riskCritical.text,
+        opacity: 0.95,
+      },
+    },
+    {
+      selector: '.dimmed',
+      style: {
+        opacity: 0.25,
+      },
+    },
+    {
+      selector: 'node.focused',
+      style: {
+        'border-width': 2.5,
+        opacity: 1,
+      },
+    },
+    {
+      selector: 'edge.focused',
+      style: {
+        opacity: 1,
+        width: 3,
+      },
+    },
+  ];
+}
 
 export default function NetworkGraph({
   nodes,
@@ -12,6 +103,9 @@ export default function NetworkGraph({
   onSelectEdge,
   onResetSelection,
 }) {
+  const { palette } = useTheme();
+  const paletteRef = useRef(palette);
+
   const containerRef = useRef(null);
   const cyRef = useRef(null);
 
@@ -28,93 +122,7 @@ export default function NetworkGraph({
       minZoom: 0.35,
       maxZoom: 2.8,
       wheelSensitivity: 0.2,
-      style: [
-        {
-          selector: 'node',
-          style: {
-            'background-color': '#111113',
-            'border-width': 1.5,
-            'border-color': '#334155',
-            label: 'data(label)',
-            color: '#FAFAFA',
-            'font-family': 'JetBrains Mono, monospace',
-            'font-size': '10px',
-            'text-valign': 'bottom',
-            'text-margin-y': 6,
-            width: 'data(size)',
-            height: 'data(size)',
-          },
-        },
-        {
-          selector: 'node[risk="medium"]',
-          style: {
-            'background-color': '#18150B',
-            'border-color': '#FACC15',
-          },
-        },
-        {
-          selector: 'node[risk="high"]',
-          style: {
-            'background-color': '#1C110B',
-            'border-color': '#FB923C',
-          },
-        },
-        {
-          selector: 'node[risk="critical"]',
-          style: {
-            'background-color': '#1C0D0E',
-            'border-color': '#F87171',
-          },
-        },
-        {
-          selector: 'edge',
-          style: {
-            width: 'data(width)',
-            'line-color': '#334155',
-            'target-arrow-color': '#334155',
-            'target-arrow-shape': 'triangle',
-            'arrow-scale': 0.85,
-            'curve-style': 'bezier',
-            opacity: 0.75,
-          },
-        },
-        {
-          selector: 'edge[?isSuspicious]',
-          style: {
-            'line-color': '#FB923C',
-            'target-arrow-color': '#FB923C',
-            opacity: 0.9,
-          },
-        },
-        {
-          selector: 'edge[severity="critical"]',
-          style: {
-            'line-color': '#F87171',
-            'target-arrow-color': '#F87171',
-            opacity: 0.95,
-          },
-        },
-        {
-          selector: '.dimmed',
-          style: {
-            opacity: 0.25,
-          },
-        },
-        {
-          selector: 'node.focused',
-          style: {
-            'border-width': 2.5,
-            opacity: 1,
-          },
-        },
-        {
-          selector: 'edge.focused',
-          style: {
-            opacity: 1,
-            width: 3,
-          },
-        },
-      ],
+      style: buildNetworkStyle(paletteRef.current),
       layout: {
         name: nodes.length <= 12 ? 'circle' : 'cose',
         padding: 44,
@@ -145,7 +153,15 @@ export default function NetworkGraph({
     };
   }, [nodes, edges, onSelectAccount, onSelectEdge, onResetSelection]);
 
-  // Apply DESIGN.md focus/dimming (opacity 0.25 for unrelated nodes/edges)
+  // Dynamically update Cytoscape stylesheet on theme toggle WITHOUT remounting or losing pan/zoom
+  useEffect(() => {
+    paletteRef.current = palette;
+    const cy = cyRef.current;
+    if (!cy) return;
+    cy.style().fromJson(buildNetworkStyle(palette)).update();
+  }, [palette]);
+
+  // Apply focus/dimming (opacity 0.25 for unrelated nodes/edges)
   useEffect(() => {
     const cy = cyRef.current;
     if (!cy) return;
@@ -203,13 +219,12 @@ export default function NetworkGraph({
   }
 
   return (
-    <div className="relative w-full h-full min-h-[480px] rounded-md border border-[#27272A] bg-[#09090B] overflow-hidden">
-      {/* Subtle 1px matte grid background */}
+    <div className="relative w-full h-full min-h-[480px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] overflow-hidden">
       <div
-        className="pointer-events-none absolute inset-0 opacity-40"
+        className="pointer-events-none absolute inset-0 opacity-45"
         style={{
           backgroundImage:
-            'linear-gradient(to right, #1F1F23 1px, transparent 1px), linear-gradient(to bottom, #1F1F23 1px, transparent 1px)',
+            'linear-gradient(to right, var(--graph-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--graph-grid) 1px, transparent 1px)',
           backgroundSize: '32px 32px',
         }}
       />
@@ -217,11 +232,11 @@ export default function NetworkGraph({
       <div ref={containerRef} className="relative z-10 w-full h-full min-h-[480px]" />
 
       {/* Graph Controls */}
-      <div className="absolute top-3 right-3 z-20 flex items-center gap-1 rounded-md border border-[#27272A] bg-[#111113] p-1">
+      <div className="absolute top-3 right-3 z-20 flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
         <button
           type="button"
           onClick={() => handleZoom(1.25)}
-          className="p-1.5 rounded text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B] cursor-pointer"
+          className="motion-press p-1.5 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
           title="Zoom in"
         >
           <ZoomIn className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -229,7 +244,7 @@ export default function NetworkGraph({
         <button
           type="button"
           onClick={() => handleZoom(0.8)}
-          className="p-1.5 rounded text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B] cursor-pointer"
+          className="motion-press p-1.5 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
           title="Zoom out"
         >
           <ZoomOut className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -237,7 +252,7 @@ export default function NetworkGraph({
         <button
           type="button"
           onClick={handleFit}
-          className="p-1.5 rounded text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B] cursor-pointer"
+          className="motion-press p-1.5 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
           title="Fit graph"
         >
           <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -248,7 +263,7 @@ export default function NetworkGraph({
             onResetSelection?.();
             handleFit();
           }}
-          className="p-1.5 rounded text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B] cursor-pointer"
+          className="motion-press p-1.5 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
           title="Reset selection & view"
         >
           <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -256,18 +271,18 @@ export default function NetworkGraph({
       </div>
 
       {/* Legend */}
-      <div className="absolute bottom-3 left-3 z-20 flex flex-wrap items-center gap-3 rounded-md border border-[#27272A] bg-[#111113] px-3 py-1.5 text-[11px] font-mono text-[#A1A1AA]">
+      <div className="absolute bottom-3 left-3 z-20 flex flex-wrap items-center gap-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] font-mono text-[var(--text-secondary)]">
         <span className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[#F87171]" /> Critical
+          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: palette.riskCritical.text }} /> Critical
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[#FB923C]" /> High
+          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: palette.riskHigh.text }} /> High
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[#FACC15]" /> Medium
+          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: palette.riskMedium.text }} /> Medium
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[#94A3B8]" /> Normal
+          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: palette.riskNormal.text }} /> Normal
         </span>
       </div>
     </div>

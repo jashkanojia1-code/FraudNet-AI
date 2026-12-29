@@ -5,7 +5,7 @@ import { registerUser, signInUser } from '../data/authStore';
 const ROLES = ['Fraud Analyst', 'Lead Investigator', 'Compliance Reviewer'];
 
 export default function LoginForm({ onClose, onLogin, embedded = false }) {
-  const [mode, setMode] = useState('signin'); // 'signin' | 'register'
+  const [mode, setMode] = useState('signin');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [role, setRole] = useState(ROLES[0]);
@@ -157,18 +157,18 @@ export default function LoginForm({ onClose, onLogin, embedded = false }) {
           </div>
         )}
 
-        <button type="submit" className="button-submit">
+        <button type="submit" className="button-submit motion-press">
           {mode === 'signin' ? 'Sign In to Workspace' : 'Create Account & Continue'}
         </button>
 
         {mode === 'signin' && (
-          <button type="button" className="demo-btn" onClick={fillDemoCredentials}>
+          <button type="button" className="demo-btn motion-press" onClick={fillDemoCredentials}>
             Use Demo Investigator (`investigator@fraudnet.ai`)
           </button>
         )}
 
         {!embedded && onClose && (
-          <button type="button" className="cancel-btn" onClick={onClose}>
+          <button type="button" className="cancel-btn motion-press" onClick={onClose}>
             Cancel
           </button>
         )}
@@ -188,7 +188,7 @@ export default function LoginForm({ onClose, onLogin, embedded = false }) {
 const Overlay = styled.div`
   position: fixed;
   inset: 0;
-  background: rgba(9, 9, 11, 0.85);
+  background: rgba(0, 0, 0, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -201,8 +201,8 @@ const StyledWrapper = styled.div`
     display: flex;
     flex-direction: column;
     gap: 12px;
-    background-color: #111113;
-    border: 1px solid #27272a;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
     padding: 22px;
     width: 100%;
     max-width: 400px;
@@ -214,8 +214,8 @@ const StyledWrapper = styled.div`
     grid-template-columns: 1fr 1fr;
     gap: 4px;
     padding: 3px;
-    background-color: #09090b;
-    border: 1px solid #27272a;
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
     border-radius: 6px;
   }
   .mode-tab {
@@ -223,33 +223,34 @@ const StyledWrapper = styled.div`
     border: 1px solid transparent;
     border-radius: 4px;
     background: transparent;
-    color: #a1a1aa;
+    color: var(--text-secondary);
     font-size: 12px;
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 150ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .mode-tab.active {
-    background-color: #18181b;
-    border-color: #27272a;
-    color: #fafafa;
+    background-color: var(--bg-elevated);
+    border-color: var(--border-subtle);
+    color: var(--text-primary);
   }
   .header-block h2 {
     font-size: 16px;
     font-weight: 600;
-    color: #fafafa;
+    color: var(--text-primary);
     letter-spacing: -0.015em;
     margin: 0;
   }
   .subtitle {
     font-size: 12px;
-    color: #71717a;
+    color: var(--text-muted);
     margin: 4px 0 0;
   }
   .inline-error {
-    background: rgba(239, 68, 68, 0.1);
-    border: 1px solid #7f1d1d;
-    color: #f87171;
+    background: var(--risk-critical-bg);
+    border: 1px solid var(--risk-critical-border);
+    color: var(--risk-critical-text);
     font-size: 12px;
     padding: 8px 10px;
     border-radius: 6px;
@@ -260,34 +261,34 @@ const StyledWrapper = styled.div`
     gap: 5px;
   }
   .field label {
-    color: #a1a1aa;
+    color: var(--text-secondary);
     font-weight: 500;
     font-size: 12px;
   }
   .inputForm {
-    border: 1px solid #27272a;
-    background-color: #09090b;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-canvas);
     border-radius: 6px;
     height: 36px;
     display: flex;
     align-items: center;
     padding: 0 10px;
-    transition: border-color 0.15s ease;
+    transition: border-color 150ms ease;
   }
   .input {
     border: none;
     background: transparent;
-    color: #fafafa;
+    color: var(--text-primary);
     width: 100%;
     height: 100%;
     font-size: 13px;
   }
   .select-input option {
-    background-color: #111113;
-    color: #fafafa;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
   }
   .input::placeholder {
-    color: #71717a;
+    color: var(--text-muted);
   }
   .input:focus {
     outline: none;
@@ -297,24 +298,23 @@ const StyledWrapper = styled.div`
   }
   .button-submit {
     margin-top: 4px;
-    background-color: #fafafa;
-    border: 1px solid #fafafa;
-    color: #09090b;
+    background-color: var(--accent-bg);
+    border: 1px solid var(--accent-bg);
+    color: var(--accent-fg);
     font-size: 12px;
     font-weight: 600;
     border-radius: 6px;
     height: 36px;
     width: 100%;
     cursor: pointer;
-    transition: background-color 0.15s ease;
   }
   .button-submit:hover {
-    background-color: #e4e4e7;
+    opacity: 0.92;
   }
   .demo-btn {
-    background-color: #18181b;
-    border: 1px solid #27272a;
-    color: #a1a1aa;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
     font-size: 11px;
     font-family: "JetBrains Mono", monospace;
     border-radius: 6px;
@@ -323,13 +323,13 @@ const StyledWrapper = styled.div`
     cursor: pointer;
   }
   .demo-btn:hover {
-    color: #fafafa;
-    border-color: #3f3f46;
+    color: var(--text-primary);
+    border-color: var(--border-hover);
   }
   .cancel-btn {
     background: transparent;
-    border: 1px solid #27272a;
-    color: #a1a1aa;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
     font-size: 12px;
     font-weight: 500;
     border-radius: 6px;
@@ -338,7 +338,7 @@ const StyledWrapper = styled.div`
     cursor: pointer;
   }
   .cancel-btn:hover {
-    background-color: #18181b;
-    color: #fafafa;
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
   }
 `;

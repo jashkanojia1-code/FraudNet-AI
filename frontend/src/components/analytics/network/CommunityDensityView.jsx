@@ -1,9 +1,11 @@
 import * as echarts from 'echarts';
 import { Info, Layers } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { useTheme } from '../../../context/ThemeContext';
 import { EmptyState } from '../../ui/StateViews';
 
 export default function CommunityDensityView({ communities }) {
+  const { palette } = useTheme();
   const chartRef = useRef(null);
 
   useEffect(() => {
@@ -16,47 +18,47 @@ export default function CommunityDensityView({ communities }) {
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
-        backgroundColor: '#111113',
-        borderColor: '#27272A',
+        backgroundColor: palette.surface,
+        borderColor: palette.borderSubtle,
         borderWidth: 1,
-        textStyle: { color: '#FAFAFA', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 },
+        textStyle: { color: palette.textPrimary, fontFamily: 'JetBrains Mono, monospace', fontSize: 12 },
       },
       legend: {
         data: ['Internal Edges', 'External Edges', 'Density (x10)'],
-        textStyle: { color: '#A1A1AA', fontSize: 11 },
+        textStyle: { color: palette.textSecondary, fontSize: 11 },
         top: 0,
       },
       grid: { top: 36, right: 20, bottom: 28, left: 40 },
       xAxis: {
         type: 'category',
         data: communities.map((c) => c.id),
-        axisLine: { lineStyle: { color: '#27272A' } },
-        axisLabel: { color: '#FAFAFA', fontFamily: 'JetBrains Mono', fontSize: 11 },
+        axisLine: { lineStyle: { color: palette.borderSubtle } },
+        axisLabel: { color: palette.textPrimary, fontFamily: 'JetBrains Mono', fontSize: 11 },
       },
       yAxis: {
         type: 'value',
         axisLine: { show: false },
-        axisLabel: { color: '#71717A', fontFamily: 'JetBrains Mono', fontSize: 11 },
-        splitLine: { lineStyle: { color: '#27272A', type: 'dashed' } },
+        axisLabel: { color: palette.textMuted, fontFamily: 'JetBrains Mono', fontSize: 11 },
+        splitLine: { lineStyle: { color: palette.borderSubtle, type: 'dashed' } },
       },
       series: [
         {
           name: 'Internal Edges',
           type: 'bar',
           data: communities.map((c) => c.internalEdges),
-          itemStyle: { color: '#3B82F6', borderRadius: [4, 4, 0, 0] },
+          itemStyle: { color: palette.primaryBlue, borderRadius: [4, 4, 0, 0] },
         },
         {
           name: 'External Edges',
           type: 'bar',
           data: communities.map((c) => c.externalEdges),
-          itemStyle: { color: '#FB923C', borderRadius: [4, 4, 0, 0] },
+          itemStyle: { color: palette.riskHigh.text, borderRadius: [4, 4, 0, 0] },
         },
         {
           name: 'Density (x10)',
           type: 'bar',
           data: communities.map((c) => Number((c.density * 10).toFixed(2))),
-          itemStyle: { color: '#FACC15', borderRadius: [4, 4, 0, 0] },
+          itemStyle: { color: palette.riskMedium.text, borderRadius: [4, 4, 0, 0] },
         },
       ],
     });
@@ -68,7 +70,7 @@ export default function CommunityDensityView({ communities }) {
       observer.disconnect();
       chart.dispose();
     };
-  }, [communities]);
+  }, [communities, palette]);
 
   if (communities.length === 0) {
     return (
@@ -82,18 +84,18 @@ export default function CommunityDensityView({ communities }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-md border border-[#27272A] bg-[#111113] p-4 space-y-3">
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold tracking-tight text-[#FAFAFA]">
+            <h3 className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
               Network Density &amp; Internal vs. External Edges
             </h3>
-            <p className="text-xs text-[#71717A]">
+            <p className="text-xs text-[var(--text-muted)]">
               Density = internal directed transfers / maximum possible directed edges inside each community.
             </p>
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-[#A1A1AA]">
-            <Info className="w-3.5 h-3.5 text-[#71717A]" strokeWidth={1.5} />
+          <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+            <Info className="w-3.5 h-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
             High density indicates tight coordination, not proof of fraud.
           </div>
         </div>
@@ -101,10 +103,10 @@ export default function CommunityDensityView({ communities }) {
         <div ref={chartRef} className="w-full h-[280px]" />
       </div>
 
-      <div className="rounded-md border border-[#27272A] bg-[#111113] overflow-hidden">
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-[#27272A] text-[#A1A1AA] font-medium">
+            <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium">
               <th className="px-4 py-2.5">Community</th>
               <th className="px-4 py-2.5">Size</th>
               <th className="px-4 py-2.5">Density</th>
@@ -113,17 +115,17 @@ export default function CommunityDensityView({ communities }) {
               <th className="px-4 py-2.5">Avg Risk</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#27272A] font-mono tabular-nums">
+          <tbody className="divide-y divide-[var(--border-subtle)] font-mono tabular-nums">
             {communities.map((c) => (
-              <tr key={c.id} className="hover:bg-[#18181B] h-[42px]">
-                <td className="px-4 py-2 text-[#FAFAFA] font-semibold">{c.id}</td>
-                <td className="px-4 py-2 text-[#A1A1AA]">{c.size}</td>
-                <td className="px-4 py-2 text-[#FACC15]">{c.density}</td>
-                <td className="px-4 py-2 text-[#A1A1AA]">
+              <tr key={c.id} className="hover:bg-[var(--bg-elevated)] h-[42px]">
+                <td className="px-4 py-2 text-[var(--text-primary)] font-semibold">{c.id}</td>
+                <td className="px-4 py-2 text-[var(--text-secondary)]">{c.size}</td>
+                <td className="px-4 py-2" style={{ color: palette.riskMedium.text }}>{c.density}</td>
+                <td className="px-4 py-2 text-[var(--text-secondary)]">
                   {c.internalEdges} / {c.externalEdges}
                 </td>
-                <td className="px-4 py-2 text-[#F87171]">{c.highRiskCount}</td>
-                <td className="px-4 py-2 text-[#FAFAFA]">{c.avgRiskScore}/100</td>
+                <td className="px-4 py-2" style={{ color: palette.riskCritical.text }}>{c.highRiskCount}</td>
+                <td className="px-4 py-2 text-[var(--text-primary)]">{c.avgRiskScore}/100</td>
               </tr>
             ))}
           </tbody>

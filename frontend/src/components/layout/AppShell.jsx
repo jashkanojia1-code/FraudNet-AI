@@ -20,7 +20,7 @@ export default function AppShell({
   const currentSection = WORKSPACE_SECTIONS.find((s) => s.id === activeSection) || WORKSPACE_SECTIONS[0];
 
   return (
-    <div className="min-h-screen h-screen bg-[#09090B] text-[#FAFAFA] flex overflow-hidden">
+    <div className="min-h-screen h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex overflow-hidden">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={onSelectSection}
@@ -42,9 +42,11 @@ export default function AppShell({
           onOpenMobileMenu={() => setMobileOpen(true)}
         />
 
-        <main className="flex-1 overflow-y-auto bg-[#09090B]">
+        <main className="flex-1 overflow-y-auto bg-[var(--bg-canvas)]">
           <PageErrorBoundary key={activeSection} sectionName={currentSection.label}>
-            {children}
+            <div key={activeSection} className="motion-enter">
+              {children}
+            </div>
           </PageErrorBoundary>
         </main>
       </div>

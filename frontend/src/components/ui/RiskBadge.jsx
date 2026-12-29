@@ -1,35 +1,56 @@
 const RISK_STYLES = {
   critical: {
     label: 'Critical',
-    className: 'text-[#F87171] border-[#7F1D1D] bg-[rgba(239,68,68,0.10)]',
+    style: {
+      color: 'var(--risk-critical-text)',
+      borderColor: 'var(--risk-critical-border)',
+      backgroundColor: 'var(--risk-critical-bg)',
+    },
   },
   high: {
     label: 'High',
-    className: 'text-[#FB923C] border-[#7C2D12] bg-[rgba(249,115,22,0.10)]',
+    style: {
+      color: 'var(--risk-high-text)',
+      borderColor: 'var(--risk-high-border)',
+      backgroundColor: 'var(--risk-high-bg)',
+    },
   },
   medium: {
     label: 'Medium',
-    className: 'text-[#FACC15] border-[#713F12] bg-[rgba(234,179,8,0.10)]',
+    style: {
+      color: 'var(--risk-medium-text)',
+      borderColor: 'var(--risk-medium-border)',
+      backgroundColor: 'var(--risk-medium-bg)',
+    },
   },
   normal: {
     label: 'Normal',
-    className: 'text-[#94A3B8] border-[#334155] bg-[rgba(148,163,184,0.08)]',
+    style: {
+      color: 'var(--risk-normal-text)',
+      borderColor: 'var(--risk-normal-border)',
+      backgroundColor: 'var(--risk-normal-bg)',
+    },
   },
   low: {
     label: 'Low',
-    className: 'text-[#94A3B8] border-[#334155] bg-[rgba(148,163,184,0.08)]',
+    style: {
+      color: 'var(--risk-normal-text)',
+      borderColor: 'var(--risk-normal-border)',
+      backgroundColor: 'var(--risk-normal-bg)',
+    },
   },
 };
 
 export default function RiskBadge({ severity = 'normal', label }) {
   const key = String(severity).toLowerCase();
-  const style = RISK_STYLES[key] || RISK_STYLES.normal;
+  const item = RISK_STYLES[key] || RISK_STYLES.normal;
 
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium font-mono tabular-nums ${style.className}`}
+      style={item.style}
+      className="inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium font-mono tabular-nums"
     >
-      {label || style.label}
+      {label || item.label}
     </span>
   );
 }

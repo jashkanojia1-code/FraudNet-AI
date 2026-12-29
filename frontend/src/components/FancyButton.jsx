@@ -3,7 +3,7 @@
 export default function FancyButton({ children, onClick, disabled, type = 'button' }) {
   return (
     <StyledWrapper>
-      <button type={type} className="button" onClick={onClick} disabled={disabled}>
+      <button type={type} className="button motion-press" onClick={onClick} disabled={disabled}>
         <span className="btn-txt">{children}</span>
       </button>
     </StyledWrapper>
@@ -14,12 +14,11 @@ const StyledWrapper = styled.div`
   .button {
     height: 36px;
     padding: 0 14px;
-    background-color: #fafafa;
+    background-color: var(--accent-bg);
     cursor: pointer;
-    border: 1px solid #fafafa;
+    border: 1px solid var(--accent-bg);
     border-radius: 6px;
-    color: #09090b;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    color: var(--accent-fg);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -33,9 +32,11 @@ const StyledWrapper = styled.div`
     font-weight: 600;
     font-size: 12px;
     letter-spacing: -0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .button:hover:not(:disabled) {
-    background-color: #e4e4e7;
-    border-color: #e4e4e7;
+    opacity: 0.9;
   }
 `;

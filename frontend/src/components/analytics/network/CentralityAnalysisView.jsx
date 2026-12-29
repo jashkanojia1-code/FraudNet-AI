@@ -1,6 +1,7 @@
 import { Info, Network } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useTheme } from '../../../context/ThemeContext';
 import DarkTooltip from '../../charts/DarkTooltip';
 import RiskBadge from '../../ui/RiskBadge';
 import { EmptyState } from '../../ui/StateViews';
@@ -25,6 +26,7 @@ const CENTRALITY_INFO = {
 };
 
 export default function CentralityAnalysisView({ rows, onSelectAccount }) {
+  const { palette } = useTheme();
   const [metric, setMetric] = useState('betweenness');
 
   const ranked = useMemo(
@@ -46,18 +48,18 @@ export default function CentralityAnalysisView({ rows, onSelectAccount }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-md border border-[#27272A] bg-[#111113] p-4 space-y-3">
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex flex-wrap rounded-md border border-[#27272A] bg-[#09090B] p-1 gap-1">
+          <div className="inline-flex flex-wrap rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1 gap-1">
             {Object.entries(CENTRALITY_INFO).map(([key, meta]) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setMetric(key)}
-                className={`rounded px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                className={`motion-press rounded px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
                   metric === key
-                    ? 'bg-[#18181B] text-[#FAFAFA] border border-[#27272A]'
-                    : 'text-[#A1A1AA] hover:text-[#FAFAFA] border border-transparent'
+                    ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
                 }`}
               >
                 {meta.label.replace(' Centrality', '')}
@@ -65,41 +67,41 @@ export default function CentralityAnalysisView({ rows, onSelectAccount }) {
             ))}
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] text-[#A1A1AA]">
-            <Info className="w-3.5 h-3.5 text-[#71717A]" strokeWidth={1.5} />
+          <div className="flex items-center gap-2 text-[11px] text-[var(--text-secondary)]">
+            <Info className="w-3.5 h-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
             <span>High structural importance does not automatically imply fraud risk.</span>
           </div>
         </div>
 
-        <p className="text-xs text-[#A1A1AA]">{info.description}</p>
+        <p className="text-xs text-[var(--text-secondary)]">{info.description}</p>
 
         <div className="h-56 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={ranked.slice(0, 10)} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-              <CartesianGrid stroke="#27272A" strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid stroke={palette.borderSubtle} strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="accountId"
-                tick={{ fill: '#FAFAFA', fontSize: 11, fontFamily: 'JetBrains Mono' }}
-                axisLine={{ stroke: '#27272A' }}
+                tick={{ fill: palette.textPrimary, fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                axisLine={{ stroke: palette.borderSubtle }}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fill: '#71717A', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                tick={{ fill: palette.textMuted, fontSize: 11, fontFamily: 'JetBrains Mono' }}
                 axisLine={false}
                 tickLine={false}
               />
-              <Tooltip content={<DarkTooltip />} cursor={{ fill: '#18181B' }} />
-              <Bar dataKey={metric} name={info.label} fill="#3B82F6" radius={[4, 4, 0, 0]} maxBarSize={32} />
+              <Tooltip content={<DarkTooltip />} cursor={{ fill: palette.elevated }} />
+              <Bar dataKey={metric} name={info.label} fill={palette.primaryBlue} radius={[4, 4, 0, 0]} maxBarSize={32} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      <div className="rounded-md border border-[#27272A] bg-[#111113] overflow-hidden">
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#27272A] text-[#A1A1AA] font-medium">
+              <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium">
                 <th className="px-4 py-2.5">Rank</th>
                 <th className="px-4 py-2.5">Account ID</th>
                 <th className="px-4 py-2.5">{info.label}</th>
@@ -108,23 +110,25 @@ export default function CentralityAnalysisView({ rows, onSelectAccount }) {
                 <th className="px-4 py-2.5">Risk Score</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#27272A] font-mono tabular-nums">
+            <tbody className="divide-y divide-[var(--border-subtle)] font-mono tabular-nums">
               {ranked.map((row, idx) => (
                 <tr
                   key={row.accountId}
                   onClick={() => onSelectAccount?.(row.accountId)}
-                  className="hover:bg-[#18181B] transition-colors h-[42px] cursor-pointer"
+                  className="hover:bg-[var(--bg-elevated)] transition-colors h-[42px] cursor-pointer"
                 >
-                  <td className="px-4 py-2 text-[#71717A]">#{idx + 1}</td>
-                  <td className="px-4 py-2 text-[#FAFAFA] font-semibold">{row.accountId}</td>
-                  <td className="px-4 py-2 text-[#3B82F6] font-semibold">{row[metric]}</td>
-                  <td className="px-4 py-2 text-[#A1A1AA]">
+                  <td className="px-4 py-2 text-[var(--text-muted)]">#{idx + 1}</td>
+                  <td className="px-4 py-2 text-[var(--text-primary)] font-semibold">{row.accountId}</td>
+                  <td className="px-4 py-2 font-semibold" style={{ color: palette.primaryBlue }}>
+                    {row[metric]}
+                  </td>
+                  <td className="px-4 py-2 text-[var(--text-secondary)]">
                     {row.incomingCount} in / {row.outgoingCount} out
                   </td>
-                  <td className="px-4 py-2 text-[#A1A1AA]">{row.communityId}</td>
+                  <td className="px-4 py-2 text-[var(--text-secondary)]">{row.communityId}</td>
                   <td className="px-4 py-2 flex items-center gap-2">
                     <RiskBadge severity={row.riskCategory} />
-                    <span className="text-[#FAFAFA]">{row.riskScore}</span>
+                    <span className="text-[var(--text-primary)]">{row.riskScore}</span>
                   </td>
                 </tr>
               ))}

@@ -30,8 +30,8 @@ const StyledWrapper = styled.div`
   .tabs {
     display: inline-flex;
     position: relative;
-    background-color: #09090b;
-    border: 1px solid #27272a;
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
     padding: 3px;
     border-radius: 6px;
   }
@@ -45,11 +45,11 @@ const StyledWrapper = styled.div`
     height: 28px;
     width: 88px;
     font-size: 0.75rem;
-    color: #a1a1aa;
+    color: var(--text-secondary);
     font-weight: 500;
     border-radius: 4px;
     cursor: pointer;
-    transition: color 0.15s ease-in;
+    transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .notification {
     display: inline-flex;
@@ -62,23 +62,26 @@ const StyledWrapper = styled.div`
     font-family: "JetBrains Mono", monospace;
     font-variant-numeric: tabular-nums;
     border-radius: 4px;
-    background-color: #18181b;
-    color: #a1a1aa;
+    background-color: var(--bg-elevated);
+    color: var(--text-secondary);
   }
-  input[type="radio"]:checked + label { color: #fafafa; }
+  input[type="radio"]:checked + label { color: var(--text-primary); }
   input[type="radio"]:checked + label > .notification {
-    background-color: #27272a;
-    color: #fafafa;
+    background-color: var(--border-subtle);
+    color: var(--text-primary);
   }
   .glider {
     position: absolute;
     height: 28px;
     width: 88px;
-    background-color: #18181b;
-    border: 1px solid #27272a;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
     z-index: 1;
     border-radius: 4px;
-    transition: transform 0.2s ease-out;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
     transform: translateX(${(p) => p.$index * 100}%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glider, .tab { transition: none; }
   }
 `;

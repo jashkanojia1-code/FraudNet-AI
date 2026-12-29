@@ -19,20 +19,20 @@ const StyledWrapper = styled.div`
     cursor: pointer;
     user-select: none;
     font-size: 12px;
-    color: #a1a1aa;
+    color: var(--text-secondary);
   }
   input[type="checkbox"] { display: none; }
   .checkmark {
     width: 16px;
     height: 16px;
-    border: 1px solid #3f3f46;
-    background-color: #09090b;
+    border: 1px solid var(--border-hover);
+    background-color: var(--bg-canvas);
     border-radius: 4px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-right: 6px;
-    transition: background-color 0.15s, border-color 0.15s;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease;
   }
   .checkmark::before {
     content: "\\2713";
@@ -40,9 +40,9 @@ const StyledWrapper = styled.div`
     color: transparent;
   }
   input[type="checkbox"]:checked + .checkmark {
-    background-color: #fafafa;
-    border-color: #fafafa;
+    background-color: var(--accent-bg);
+    border-color: var(--accent-bg);
   }
-  input[type="checkbox"]:checked + .checkmark::before { color: #09090b; }
+  input[type="checkbox"]:checked + .checkmark::before { color: var(--accent-fg); }
   .cb-label { font-weight: 500; }
 `;

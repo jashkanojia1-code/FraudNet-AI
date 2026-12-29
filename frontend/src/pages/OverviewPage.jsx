@@ -38,7 +38,7 @@ export default function OverviewPage({
       value: kpis.totalTransactions.toLocaleString(),
       sub: `${totalAccounts} unique accounts`,
       icon: Activity,
-      accent: 'text-[#A1A1AA]',
+      color: 'var(--text-secondary)',
     },
     {
       label: 'Suspicious Transactions',
@@ -48,28 +48,28 @@ export default function OverviewPage({
           ? `${Math.round((kpis.suspiciousTransactions / kpis.totalTransactions) * 100)}% of total volume`
           : '0% of total volume',
       icon: AlertTriangle,
-      accent: 'text-[#FB923C]',
+      color: 'var(--risk-high-text)',
     },
     {
       label: 'High-Risk Accounts',
       value: kpis.highRiskAccounts.toLocaleString(),
       sub: 'High + Critical risk tiers',
       icon: ShieldAlert,
-      accent: 'text-[#F87171]',
+      color: 'var(--risk-critical-text)',
     },
     {
       label: 'Potential Mule Networks',
       value: kpis.potentialMuleNetworks.toLocaleString(),
       sub: `${alerts.length} pattern alerts`,
       icon: Network,
-      accent: 'text-[#FACC15]',
+      color: 'var(--risk-medium-text)',
     },
     {
       label: 'Suspicious Amount',
       value: formatCurrencyINR(kpis.suspiciousAmount),
       sub: 'Flagged transfer value',
       icon: IndianRupee,
-      accent: 'text-[#FAFAFA]',
+      color: 'var(--text-primary)',
     },
   ];
 
@@ -80,12 +80,12 @@ export default function OverviewPage({
       )}
 
       {loading && (
-        <div className="rounded-md border border-[#27272A] bg-[#111113] p-4 space-y-3">
+        <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
           <div className="flex items-center gap-3">
             <GhostLoader />
             <div>
-              <p className="text-xs font-medium text-[#FAFAFA]">Updating dashboard analytics...</p>
-              <p className="text-[11px] text-[#71717A]">Recomputing network risk and pattern metrics</p>
+              <p className="text-xs font-medium text-[var(--text-primary)]">Updating dashboard analytics...</p>
+              <p className="text-[11px] text-[var(--text-muted)]">Recomputing network risk and pattern metrics</p>
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -104,7 +104,7 @@ export default function OverviewPage({
             <button
               type="button"
               onClick={() => onNavigate('upload')}
-              className="rounded-md border border-[#FAFAFA] bg-[#FAFAFA] px-3.5 py-1.5 text-xs font-semibold text-[#09090B] hover:bg-[#E4E4E7] cursor-pointer"
+              className="motion-press rounded-md border border-[var(--accent-bg)] bg-[var(--accent-bg)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-fg)] hover:opacity-90 cursor-pointer"
             >
               Upload CSV Dataset
             </button>
@@ -112,31 +112,29 @@ export default function OverviewPage({
         />
       ) : (
         <>
-          {/* 5 KPI Strip */}
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {kpiCards.map((card) => {
               const Icon = card.icon;
               return (
                 <div
                   key={card.label}
-                  className="rounded-md border border-[#27272A] bg-[#111113] p-4 flex flex-col justify-between gap-3"
+                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-hover)] transition-colors p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-[#A1A1AA]">{card.label}</span>
-                    <Icon className={`w-4 h-4 ${card.accent}`} strokeWidth={1.5} />
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">{card.label}</span>
+                    <Icon className="w-4 h-4" style={{ color: card.color }} strokeWidth={1.5} />
                   </div>
                   <div>
-                    <p className="text-xl font-semibold font-mono tabular-nums tracking-tight text-[#FAFAFA]">
+                    <p className="text-xl font-semibold font-mono tabular-nums tracking-tight text-[var(--text-primary)]">
                       {card.value}
                     </p>
-                    <p className="text-[11px] text-[#71717A] mt-0.5">{card.sub}</p>
+                    <p className="text-[11px] text-[var(--text-muted)] mt-0.5">{card.sub}</p>
                   </div>
                 </div>
               );
             })}
           </section>
 
-          {/* Asymmetric Primary Charts Row */}
           <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="lg:col-span-2">
               <FraudActivityTimeline data={timeline} />
@@ -146,19 +144,18 @@ export default function OverviewPage({
             </div>
           </section>
 
-          {/* Pattern Distribution + Suspicious Indicators Table */}
           <section className="grid grid-cols-1 lg:grid-cols-5 gap-4">
             <div className="lg:col-span-2">
               <PatternDistributionChart data={patternDistribution} />
             </div>
 
-            <div className="lg:col-span-3 rounded-md border border-[#27272A] bg-[#111113] flex flex-col overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#27272A] flex items-center justify-between gap-3">
+            <div className="lg:col-span-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col overflow-hidden">
+              <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-semibold tracking-tight text-[#FAFAFA]">
+                  <h3 className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
                     Detected Suspicious Indicators
                   </h3>
-                  <p className="text-[11px] text-[#71717A]">
+                  <p className="text-[11px] text-[var(--text-muted)]">
                     {dataMode === 'mock'
                       ? 'Illustrative mock alerts — indicators require human review, not proof of fraud'
                       : 'Live detection alerts — indicators require human review, not proof of fraud'}
@@ -167,32 +164,39 @@ export default function OverviewPage({
                 <button
                   type="button"
                   onClick={() => onNavigate('network')}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#27272A] bg-[#18181B] px-2.5 py-1.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#27272A] transition-colors cursor-pointer shrink-0"
+                  className="group motion-press inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)] cursor-pointer shrink-0"
                 >
                   Explore Graph
-                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <ArrowRight
+                    className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                    strokeWidth={1.5}
+                  />
                 </button>
               </div>
 
               {alerts.length === 0 ? (
-                <div className="p-6 text-center text-xs text-[#71717A]">
+                <div className="p-6 text-center text-xs text-[var(--text-muted)]">
                   No suspicious patterns flagged for the current dataset.
                 </div>
               ) : (
-                <div className="divide-y divide-[#27272A] overflow-x-auto">
+                <div className="divide-y divide-[var(--border-subtle)] overflow-x-auto">
                   {alerts.map((alert, idx) => (
                     <div
                       key={`${alert.pattern_type}_${idx}`}
-                      className="px-4 py-2.5 flex items-center justify-between gap-4 hover:bg-[#18181B] transition-colors min-h-[44px]"
+                      className="px-4 py-2.5 flex items-center justify-between gap-4 hover:bg-[var(--bg-elevated)] transition-colors min-h-[44px]"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <RiskBadge severity={alert.severity} />
                         <div className="min-w-0">
-                          <p className="text-xs font-mono text-[#FAFAFA] truncate">{alert.pattern_type}</p>
-                          <p className="text-xs text-[#A1A1AA] truncate">{alert.short_explanation}</p>
+                          <p className="text-xs font-mono text-[var(--text-primary)] truncate">
+                            {alert.pattern_type}
+                          </p>
+                          <p className="text-xs text-[var(--text-secondary)] truncate">
+                            {alert.short_explanation}
+                          </p>
                         </div>
                       </div>
-                      <span className="text-[11px] font-mono tabular-nums text-[#71717A] shrink-0">
+                      <span className="text-[11px] font-mono tabular-nums text-[var(--text-muted)] shrink-0">
                         {(alert.involved_account_ids || []).length} accounts
                       </span>
                     </div>

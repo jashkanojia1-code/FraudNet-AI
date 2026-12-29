@@ -1,15 +1,68 @@
 ﻿@import "tailwindcss";
 
-@theme {
-  --color-canvas: #09090b;
-  --color-shell: #0c0c0e;
-  --color-surface: #111113;
-  --color-elevated: #18181b;
-  --color-border-subtle: #27272a;
-  --color-text-primary: #fafafa;
-  --color-text-secondary: #a1a1aa;
-  --color-text-muted: #71717a;
+:root {
+  --bg-canvas: #fafafa;
+  --bg-shell: #f4f4f5;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f4f4f5;
+  --border-subtle: #e4e4e7;
+  --border-hover: #d4d4d8;
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --accent-bg: #09090b;
+  --accent-fg: #fafafa;
+  --graph-grid: #e4e4e7;
 
+  --risk-critical-text: #b91c1c;
+  --risk-critical-border: #fca5a5;
+  --risk-critical-bg: rgba(220, 38, 38, 0.08);
+
+  --risk-high-text: #c2410c;
+  --risk-high-border: #fdba74;
+  --risk-high-bg: rgba(234, 88, 12, 0.08);
+
+  --risk-medium-text: #a16207;
+  --risk-medium-border: #fde047;
+  --risk-medium-bg: rgba(202, 138, 4, 0.10);
+
+  --risk-normal-text: #475569;
+  --risk-normal-border: #cbd5e1;
+  --risk-normal-bg: rgba(100, 116, 139, 0.08);
+}
+
+.dark {
+  --bg-canvas: #09090b;
+  --bg-shell: #0c0c0e;
+  --bg-surface: #111113;
+  --bg-elevated: #18181b;
+  --border-subtle: #27272a;
+  --border-hover: #3f3f46;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --accent-bg: #fafafa;
+  --accent-fg: #09090b;
+  --graph-grid: #1f1f23;
+
+  --risk-critical-text: #f87171;
+  --risk-critical-border: #7f1d1d;
+  --risk-critical-bg: rgba(239, 68, 68, 0.10);
+
+  --risk-high-text: #fb923c;
+  --risk-high-border: #7c2d12;
+  --risk-high-bg: rgba(249, 115, 22, 0.10);
+
+  --risk-medium-text: #facc15;
+  --risk-medium-border: #713f12;
+  --risk-medium-bg: rgba(234, 179, 8, 0.10);
+
+  --risk-normal-text: #94a3b8;
+  --risk-normal-border: #334155;
+  --risk-normal-bg: rgba(148, 163, 184, 0.08);
+}
+
+@theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -17,15 +70,15 @@
 @layer base {
   html,
   body {
-    background-color: #09090b;
-    color: #fafafa;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   * {
-    border-color: #27272a;
+    border-color: var(--border-subtle);
   }
 }
 
@@ -33,18 +86,72 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle matte dark scrollbar */
+/* Physics-based restrained micro-interactions */
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.motion-enter {
+  animation: panelEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.motion-drawer {
+  animation: drawerSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.motion-press {
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.motion-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-enter,
+  .motion-drawer {
+    animation: none !important;
+  }
+  .motion-press {
+    transition: none !important;
+  }
+  .motion-press:active:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+/* Theme-aware subtle scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: var(--bg-canvas);
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: var(--border-subtle);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: var(--border-hover);
 }

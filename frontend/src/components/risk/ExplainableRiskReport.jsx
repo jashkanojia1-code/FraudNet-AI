@@ -6,68 +6,70 @@ export default function ExplainableRiskReport({ profile, dataMode, onSelectAccou
   if (!profile) return null;
 
   return (
-    <div className="rounded-md border border-[#27272A] bg-[#111113] p-4 space-y-4">
-      <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#27272A]">
+    <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
+      <div className="flex items-start justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
         <div>
-          <p className="text-[11px] uppercase tracking-wider text-[#71717A]">Explainable Risk Report</p>
-          <h3 className="text-base font-semibold font-mono text-[#FAFAFA] mt-0.5">{profile.accountId}</h3>
+          <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Explainable Risk Report</p>
+          <h3 className="text-base font-semibold font-mono text-[var(--text-primary)] mt-0.5">{profile.accountId}</h3>
         </div>
         <div className="text-right space-y-1">
           <RiskBadge severity={profile.riskCategory} />
-          <p className="text-xs font-mono tabular-nums text-[#A1A1AA]">
-            Score: <span className="text-[#FAFAFA] font-semibold">{profile.overallScore}</span>/100
+          <p className="text-xs font-mono tabular-nums text-[var(--text-secondary)]">
+            Score: <span className="text-[var(--text-primary)] font-semibold">{profile.overallScore}</span>/100
           </p>
         </div>
       </div>
 
-      {/* Transaction Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-        <div className="rounded-md border border-[#27272A] bg-[#09090B] p-2.5">
-          <span className="text-[#71717A]">Inflow ({profile.incomingCount})</span>
-          <p className="font-mono tabular-nums font-semibold text-[#FAFAFA] mt-0.5">
+        <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5">
+          <span className="text-[var(--text-muted)]">Inflow ({profile.incomingCount})</span>
+          <p className="font-mono tabular-nums font-semibold text-[var(--text-primary)] mt-0.5">
             {formatCurrencyINR(profile.incomingAmount)}
           </p>
         </div>
-        <div className="rounded-md border border-[#27272A] bg-[#09090B] p-2.5">
-          <span className="text-[#71717A]">Outflow ({profile.outgoingCount})</span>
-          <p className="font-mono tabular-nums font-semibold text-[#FAFAFA] mt-0.5">
+        <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5">
+          <span className="text-[var(--text-muted)]">Outflow ({profile.outgoingCount})</span>
+          <p className="font-mono tabular-nums font-semibold text-[var(--text-primary)] mt-0.5">
             {formatCurrencyINR(profile.outgoingAmount)}
           </p>
         </div>
-        <div className="rounded-md border border-[#27272A] bg-[#09090B] p-2.5">
-          <span className="text-[#71717A]">Patterns</span>
-          <p className="font-mono tabular-nums font-semibold text-[#FAFAFA] mt-0.5">
+        <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5">
+          <span className="text-[var(--text-muted)]">Patterns</span>
+          <p className="font-mono tabular-nums font-semibold text-[var(--text-primary)] mt-0.5">
             {profile.patterns.length}
           </p>
         </div>
-        <div className="rounded-md border border-[#27272A] bg-[#09090B] p-2.5">
-          <span className="text-[#71717A]">Connected</span>
-          <p className="font-mono tabular-nums font-semibold text-[#FAFAFA] mt-0.5">
+        <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5">
+          <span className="text-[var(--text-muted)]">Connected</span>
+          <p className="font-mono tabular-nums font-semibold text-[var(--text-primary)] mt-0.5">
             {profile.connectedAccounts.length} peers
           </p>
         </div>
       </div>
 
-      {/* 1. Rule-Based Indicators */}
-      <div className="rounded-md border border-[#27272A] bg-[#09090B] p-3 space-y-2">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#FAFAFA]">
-          <ShieldAlert className="w-3.5 h-3.5 text-[#FB923C]" strokeWidth={1.5} />
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 space-y-2">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+          <ShieldAlert className="w-3.5 h-3.5" style={{ color: 'var(--risk-high-text)' }} strokeWidth={1.5} />
           Rule-Based Graph &amp; Temporal Indicators
         </div>
         {profile.suspiciousPaths.length === 0 ? (
-          <p className="text-xs text-[#71717A]">
+          <p className="text-xs text-[var(--text-muted)]">
             No rule-based fraud patterns triggered for this account.
           </p>
         ) : (
           <div className="space-y-2">
             {profile.suspiciousPaths.map((path, i) => (
-              <div key={i} className="text-xs border-l-2 border-[#7C2D12] pl-2.5 space-y-0.5">
+              <div
+                key={i}
+                className="text-xs border-l-2 pl-2.5 space-y-0.5"
+                style={{ borderColor: 'var(--risk-high-border)' }}
+              >
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-[#FAFAFA]">{path.patternType}</span>
+                  <span className="font-mono text-[var(--text-primary)]">{path.patternType}</span>
                   <RiskBadge severity={path.severity} />
                 </div>
-                <p className="text-[#A1A1AA]">{path.explanation}</p>
-                <p className="text-[11px] font-mono text-[#71717A]">
+                <p className="text-[var(--text-secondary)]">{path.explanation}</p>
+                <p className="text-[11px] font-mono text-[var(--text-muted)]">
                   Txns: {path.transactionIds.join(', ')}
                 </p>
               </div>
@@ -76,33 +78,30 @@ export default function ExplainableRiskReport({ profile, dataMode, onSelectAccou
         )}
       </div>
 
-      {/* 2. Model-Generated Signal */}
-      <div className="rounded-md border border-[#27272A] bg-[#09090B] p-3 space-y-1">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#FAFAFA]">
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 space-y-1">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
           <Cpu className="w-3.5 h-3.5 text-[#3B82F6]" strokeWidth={1.5} />
           Model-Generated Explanation
         </div>
-        <p className="text-xs text-[#71717A]">
+        <p className="text-xs text-[var(--text-muted)]">
           {dataMode === 'mock'
             ? 'No ML model output attached in mock mode. Displayed score reflects deterministic rule-based weights only.'
             : 'Backend ML anomaly explanation not returned by current detection endpoint; assessment relies on deterministic graph rules.'}
         </p>
       </div>
 
-      {/* 3. Investigator Conclusion */}
-      <div className="rounded-md border border-[#27272A] bg-[#09090B] p-3 space-y-1.5">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#FAFAFA]">
-          <UserCheck className="w-3.5 h-3.5 text-[#A1A1AA]" strokeWidth={1.5} />
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 space-y-1.5">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+          <UserCheck className="w-3.5 h-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
           Investigator Conclusion
         </div>
-        <p className="text-xs text-[#A1A1AA]">
-          Status: <span className="font-mono text-[#FAFAFA]">Pending Human Review</span>. Automated pattern flags are investigative leads, not proof of financial fraud.
+        <p className="text-xs text-[var(--text-secondary)]">
+          Status: <span className="font-mono text-[var(--text-primary)]">Pending Human Review</span>. Automated pattern flags are investigative leads, not proof of financial fraud.
         </p>
       </div>
 
-      {/* Connected Accounts */}
       <div className="space-y-1.5">
-        <p className="text-xs font-medium text-[#A1A1AA] flex items-center gap-1.5">
+        <p className="text-xs font-medium text-[var(--text-secondary)] flex items-center gap-1.5">
           <FileText className="w-3.5 h-3.5" strokeWidth={1.5} />
           Connected Counterparties
         </p>
@@ -112,7 +111,7 @@ export default function ExplainableRiskReport({ profile, dataMode, onSelectAccou
               key={peer}
               type="button"
               onClick={() => onSelectAccount(peer)}
-              className="rounded-md border border-[#27272A] bg-[#09090B] px-2 py-1 text-[11px] font-mono text-[#A1A1AA] hover:text-[#FAFAFA] cursor-pointer"
+              className="motion-press rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-[11px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] cursor-pointer"
             >
               {peer}
             </button>

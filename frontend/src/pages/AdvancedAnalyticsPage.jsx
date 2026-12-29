@@ -1,4 +1,4 @@
-import { Activity, Clock, Cpu, GitBranch, Layers, Network, ShieldAlert, X } from 'lucide-react';
+import { Activity, ArrowRight, Clock, Cpu, GitBranch, Layers, Network, ShieldAlert, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import AnalyticsFilterBar from '../components/analytics/AnalyticsFilterBar';
 import BehavioralAnalyticsTab from '../components/analytics/behavioral/BehavioralAnalyticsTab';
@@ -70,9 +70,8 @@ export default function AdvancedAnalyticsPage({ transactions, detection, dataMod
 
   return (
     <div className="p-6 space-y-4 max-w-[1440px] mx-auto">
-      {/* Main 4-Tab Bar */}
-      <div className="rounded-md border border-[#27272A] bg-[#111113] p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap rounded-md border border-[#27272A] bg-[#09090B] p-1 gap-1">
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex flex-wrap rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1 gap-1">
           {MAIN_TABS.map((tab) => {
             const Icon = tab.icon;
             const active = mainTab === tab.id;
@@ -81,10 +80,10 @@ export default function AdvancedAnalyticsPage({ transactions, detection, dataMod
                 key={tab.id}
                 type="button"
                 onClick={() => setMainTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                className={`motion-press inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium cursor-pointer ${
                   active
-                    ? 'bg-[#18181B] text-[#FAFAFA] border border-[#27272A]'
-                    : 'text-[#A1A1AA] hover:text-[#FAFAFA] border border-transparent'
+                    ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -94,25 +93,23 @@ export default function AdvancedAnalyticsPage({ transactions, detection, dataMod
           })}
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-[#71717A]">
+        <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-[var(--text-muted)]">
           <span>{filteredTransactions.length} filtered txns</span>
           <span>·</span>
           <span>{dataMode === 'mock' ? 'Illustrative Mock' : 'Live Dataset'}</span>
         </div>
       </div>
 
-      {/* Global Filters */}
       <AnalyticsFilterBar
         filters={filters}
         onChange={setFilters}
         onReset={() => setFilters(INITIAL_FILTERS)}
       />
 
-      {/* Tab 1: Network Intelligence */}
       {mainTab === 'network_intel' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex flex-wrap rounded-md border border-[#27272A] bg-[#111113] p-1 gap-1">
+            <div className="inline-flex flex-wrap rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 gap-1">
               {NETWORK_SUBTABS.map((sub) => {
                 const Icon = sub.icon;
                 const active = networkSubTab === sub.id;
@@ -121,10 +118,10 @@ export default function AdvancedAnalyticsPage({ transactions, detection, dataMod
                     key={sub.id}
                     type="button"
                     onClick={() => setNetworkSubTab(sub.id)}
-                    className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
+                    className={`motion-press inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
                       active
-                        ? 'bg-[#18181B] text-[#FAFAFA] border border-[#27272A]'
-                        : 'text-[#A1A1AA] hover:text-[#FAFAFA] border border-transparent'
+                        ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -137,9 +134,13 @@ export default function AdvancedAnalyticsPage({ transactions, detection, dataMod
             <button
               type="button"
               onClick={() => onNavigate('network')}
-              className="rounded-md border border-[#27272A] bg-[#111113] px-3 py-1.5 text-xs text-[#A1A1AA] hover:text-[#FAFAFA] cursor-pointer"
+              className="group motion-press inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] cursor-pointer"
             >
-              Open Sankey &amp; Cycle Views →
+              Open Sankey &amp; Cycle Views
+              <ArrowRight
+                className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                strokeWidth={1.5}
+              />
             </button>
           </div>
 
@@ -186,20 +187,16 @@ export default function AdvancedAnalyticsPage({ transactions, detection, dataMod
 
       {mainTab === 'model_perf' && <ModelPerformanceTab />}
 
-      {/* Account Drill-down Modal */}
       {inspectedAccount && (
         <div
-          className="fixed inset-0 z-50 bg-[#09090B]/80 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4"
           onClick={() => setInspectedAccountId(null)}
         >
-          <div
-            className="w-full max-w-lg relative"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="w-full max-w-lg relative" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
               onClick={() => setInspectedAccountId(null)}
-              className="absolute top-3 right-3 z-10 rounded-md border border-[#27272A] bg-[#18181B] p-1 text-[#A1A1AA] hover:text-[#FAFAFA] cursor-pointer"
+              className="motion-press absolute top-3 right-3 z-10 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
               aria-label="Close account inspector"
             >
               <X className="w-4 h-4" strokeWidth={1.5} />

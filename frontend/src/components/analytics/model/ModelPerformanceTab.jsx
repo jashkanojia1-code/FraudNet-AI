@@ -9,14 +9,16 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useTheme } from '../../../context/ThemeContext';
 import { ILLUSTRATIVE_EVALUATION } from '../../../data/modelPerformanceMock';
 import DarkTooltip from '../../charts/DarkTooltip';
 
 export default function ModelPerformanceTab() {
+  const { palette } = useTheme();
   const { thresholds, rocCurve, prCurve, rocAuc, averagePrecision, modelComparison, datasetName } =
     ILLUSTRATIVE_EVALUATION;
 
-  const [threshIdx, setThreshIdx] = useState(2); // 0.55 default
+  const [threshIdx, setThreshIdx] = useState(2);
   const active = thresholds[threshIdx] || thresholds[2];
 
   const metricCards = [
@@ -30,42 +32,52 @@ export default function ModelPerformanceTab() {
 
   return (
     <div className="space-y-4">
-      {/* Synthetic Evaluation Warning Banner */}
-      <div className="rounded-md border border-[#713F12] bg-[rgba(234,179,8,0.08)] px-4 py-3 flex items-start gap-2.5">
-        <AlertTriangle className="w-4 h-4 text-[#FACC15] shrink-0 mt-0.5" strokeWidth={1.5} />
+      <div
+        className="rounded-md border px-4 py-3 flex items-start gap-2.5"
+        style={{
+          borderColor: palette.riskMedium.border,
+          backgroundColor: palette.riskMedium.bg,
+        }}
+      >
+        <AlertTriangle
+          className="w-4 h-4 shrink-0 mt-0.5"
+          style={{ color: palette.riskMedium.text }}
+          strokeWidth={1.5}
+        />
         <div className="space-y-0.5 text-xs">
-          <p className="font-semibold text-[#FACC15]">
+          <p className="font-semibold" style={{ color: palette.riskMedium.text }}>
             Illustrative Synthetic Evaluation Benchmark — Not Live Production Metrics
           </p>
-          <p className="text-[#A1A1AA]">
-            Dataset: <span className="font-mono text-[#FAFAFA]">{datasetName}</span>. Backend ML evaluation labels are not yet connected; metrics below demonstrate threshold &amp; curve behavior on synthetic data.
+          <p className="text-[var(--text-secondary)]">
+            Dataset: <span className="font-mono text-[var(--text-primary)]">{datasetName}</span>. Backend ML evaluation labels are not yet connected; metrics below demonstrate threshold &amp; curve behavior on synthetic data.
           </p>
         </div>
       </div>
 
-      {/* Model Metrics Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {metricCards.map((m) => (
-          <div key={m.label} className="rounded-md border border-[#27272A] bg-[#111113] p-3.5">
-            <span className="text-[11px] text-[#A1A1AA]">{m.label}</span>
-            <p className="text-lg font-semibold font-mono tabular-nums text-[#FAFAFA] mt-1">
+          <div
+            key={m.label}
+            className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5"
+          >
+            <span className="text-[11px] text-[var(--text-secondary)]">{m.label}</span>
+            <p className="text-lg font-semibold font-mono tabular-nums text-[var(--text-primary)] mt-1">
               {m.value}
             </p>
           </div>
         ))}
       </div>
 
-      {/* Threshold Analysis + Confusion Matrix */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 rounded-md border border-[#27272A] bg-[#111113] p-4 space-y-4">
+        <div className="lg:col-span-7 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-semibold text-[#FAFAFA]">Threshold Analysis</h3>
-              <p className="text-xs text-[#71717A]">
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">Threshold Analysis</h3>
+              <p className="text-xs text-[var(--text-muted)]">
                 Adjust classification threshold to inspect Precision / Recall / FPR trade-offs
               </p>
             </div>
-            <span className="rounded-md border border-[#27272A] bg-[#09090B] px-2.5 py-1 text-xs font-mono tabular-nums text-[#FAFAFA]">
+            <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-mono tabular-nums text-[var(--text-primary)]">
               Threshold: {active.threshold.toFixed(2)}
             </span>
           </div>
@@ -80,101 +92,157 @@ export default function ModelPerformanceTab() {
           />
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono tabular-nums">
-            <div className="rounded-md border border-[#27272A] bg-[#09090B] p-2.5">
-              <span className="text-[#71717A] block text-[10px]">Flagged Accounts</span>
-              <span className="text-[#FAFAFA] font-semibold">{active.flagged}</span>
+            <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5">
+              <span className="text-[var(--text-muted)] block text-[10px]">Flagged Accounts</span>
+              <span className="text-[var(--text-primary)] font-semibold">{active.flagged}</span>
             </div>
-            <div className="rounded-md border border-[#27272A] bg-[#09090B] p-2.5">
-              <span className="text-[#71717A] block text-[10px]">False Positive Rate</span>
-              <span className="text-[#FB923C] font-semibold">{(active.fpr * 100).toFixed(1)}%</span>
+            <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5">
+              <span className="text-[var(--text-muted)] block text-[10px]">False Positive Rate</span>
+              <span className="font-semibold" style={{ color: palette.riskHigh.text }}>
+                {(active.fpr * 100).toFixed(1)}%
+              </span>
             </div>
-            <div className="rounded-md border border-[#27272A] bg-[#09090B] p-2.5">
-              <span className="text-[#71717A] block text-[10px]">Precision</span>
-              <span className="text-[#3B82F6] font-semibold">{active.precision.toFixed(2)}</span>
+            <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5">
+              <span className="text-[var(--text-muted)] block text-[10px]">Precision</span>
+              <span className="font-semibold" style={{ color: palette.primaryBlue }}>
+                {active.precision.toFixed(2)}
+              </span>
             </div>
-            <div className="rounded-md border border-[#27272A] bg-[#09090B] p-2.5">
-              <span className="text-[#71717A] block text-[10px]">Recall</span>
-              <span className="text-[#FAFAFA] font-semibold">{active.recall.toFixed(2)}</span>
+            <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5">
+              <span className="text-[var(--text-muted)] block text-[10px]">Recall</span>
+              <span className="text-[var(--text-primary)] font-semibold">{active.recall.toFixed(2)}</span>
             </div>
           </div>
         </div>
 
-        {/* Confusion Matrix */}
-        <div className="lg:col-span-5 rounded-md border border-[#27272A] bg-[#111113] p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-[#FAFAFA]">Confusion Matrix</h3>
+        <div className="lg:col-span-5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">Confusion Matrix</h3>
           <div className="grid grid-cols-2 gap-2.5 text-center font-mono tabular-nums">
-            <div className="rounded-md border border-[#334155] bg-[rgba(59,130,246,0.10)] p-3">
-              <span className="text-[11px] text-[#A1A1AA] block">True Positive (TP)</span>
-              <span className="text-xl font-semibold text-[#FAFAFA]">{active.tp}</span>
+            <div
+              className="rounded-md border p-3"
+              style={{ borderColor: palette.primaryBlue, backgroundColor: 'rgba(59, 130, 246, 0.08)' }}
+            >
+              <span className="text-[11px] text-[var(--text-secondary)] block">True Positive (TP)</span>
+              <span className="text-xl font-semibold text-[var(--text-primary)]">{active.tp}</span>
             </div>
-            <div className="rounded-md border border-[#7C2D12] bg-[rgba(249,115,22,0.10)] p-3">
-              <span className="text-[11px] text-[#FB923C] block">False Positive (FP)</span>
-              <span className="text-xl font-semibold text-[#FAFAFA]">{active.fp}</span>
+            <div
+              className="rounded-md border p-3"
+              style={{ borderColor: palette.riskHigh.border, backgroundColor: palette.riskHigh.bg }}
+            >
+              <span className="text-[11px] block" style={{ color: palette.riskHigh.text }}>
+                False Positive (FP)
+              </span>
+              <span className="text-xl font-semibold text-[var(--text-primary)]">{active.fp}</span>
             </div>
-            <div className="rounded-md border border-[#7F1D1D] bg-[rgba(239,68,68,0.10)] p-3">
-              <span className="text-[11px] text-[#F87171] block">False Negative (FN)</span>
-              <span className="text-xl font-semibold text-[#FAFAFA]">{active.fn}</span>
+            <div
+              className="rounded-md border p-3"
+              style={{ borderColor: palette.riskCritical.border, backgroundColor: palette.riskCritical.bg }}
+            >
+              <span className="text-[11px] block" style={{ color: palette.riskCritical.text }}>
+                False Negative (FN)
+              </span>
+              <span className="text-xl font-semibold text-[var(--text-primary)]">{active.fn}</span>
             </div>
-            <div className="rounded-md border border-[#27272A] bg-[#09090B] p-3">
-              <span className="text-[11px] text-[#71717A] block">True Negative (TN)</span>
-              <span className="text-xl font-semibold text-[#FAFAFA]">{active.tn}</span>
+            <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+              <span className="text-[11px] text-[var(--text-muted)] block">True Negative (TN)</span>
+              <span className="text-xl font-semibold text-[var(--text-primary)]">{active.tn}</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* ROC & Precision-Recall Curves */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-md border border-[#27272A] bg-[#111113] p-4 space-y-2">
+        <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-[#FAFAFA]">ROC Curve</h3>
-            <span className="text-xs font-mono tabular-nums text-[#3B82F6]">AUC = {rocAuc}</span>
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">ROC Curve</h3>
+            <span className="text-xs font-mono tabular-nums" style={{ color: palette.primaryBlue }}>
+              AUC = {rocAuc}
+            </span>
           </div>
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={rocCurve} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                <CartesianGrid stroke="#27272A" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="fpr" tick={{ fill: '#71717A', fontSize: 11, fontFamily: 'JetBrains Mono' }} axisLine={{ stroke: '#27272A' }} tickLine={false} />
-                <YAxis domain={[0, 1]} tick={{ fill: '#71717A', fontSize: 11, fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} />
+                <CartesianGrid stroke={palette.borderSubtle} strokeDasharray="3 3" vertical={false} />
+                <XAxis
+                  dataKey="fpr"
+                  tick={{ fill: palette.textMuted, fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                  axisLine={{ stroke: palette.borderSubtle }}
+                  tickLine={false}
+                />
+                <YAxis
+                  domain={[0, 1]}
+                  tick={{ fill: palette.textMuted, fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <Tooltip content={<DarkTooltip />} />
-                <Line type="monotone" dataKey="tpr" name="TPR" stroke="#3B82F6" strokeWidth={2} dot={{ r: 3 }} />
+                <Line
+                  type="monotone"
+                  dataKey="tpr"
+                  name="TPR"
+                  stroke={palette.primaryBlue}
+                  strokeWidth={2}
+                  dot={{ r: 3 }}
+                />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-md border border-[#27272A] bg-[#111113] p-4 space-y-2">
+        <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-2">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-semibold text-[#FAFAFA]">Precision-Recall Curve</h3>
-              <p className="text-[11px] text-[#71717A]">Primary curve for class-imbalanced fraud datasets</p>
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">Precision-Recall Curve</h3>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                Primary curve for class-imbalanced fraud datasets
+              </p>
             </div>
-            <span className="text-xs font-mono tabular-nums text-[#FB923C]">AP = {averagePrecision}</span>
+            <span className="text-xs font-mono tabular-nums" style={{ color: palette.riskHigh.text }}>
+              AP = {averagePrecision}
+            </span>
           </div>
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={prCurve} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                <CartesianGrid stroke="#27272A" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="recall" tick={{ fill: '#71717A', fontSize: 11, fontFamily: 'JetBrains Mono' }} axisLine={{ stroke: '#27272A' }} tickLine={false} />
-                <YAxis domain={[0, 1]} tick={{ fill: '#71717A', fontSize: 11, fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} />
+                <CartesianGrid stroke={palette.borderSubtle} strokeDasharray="3 3" vertical={false} />
+                <XAxis
+                  dataKey="recall"
+                  tick={{ fill: palette.textMuted, fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                  axisLine={{ stroke: palette.borderSubtle }}
+                  tickLine={false}
+                />
+                <YAxis
+                  domain={[0, 1]}
+                  tick={{ fill: palette.textMuted, fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <Tooltip content={<DarkTooltip />} />
-                <Line type="monotone" dataKey="precision" name="Precision" stroke="#FB923C" strokeWidth={2} dot={{ r: 3 }} />
+                <Line
+                  type="monotone"
+                  dataKey="precision"
+                  name="Precision"
+                  stroke={palette.riskHigh.text}
+                  strokeWidth={2}
+                  dot={{ r: 3 }}
+                />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
       </div>
 
-      {/* Model Comparison Table */}
-      <div className="rounded-md border border-[#27272A] bg-[#111113] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#27272A] flex items-center gap-2">
-          <Cpu className="w-4 h-4 text-[#A1A1AA]" strokeWidth={1.5} />
-          <h3 className="text-xs font-semibold text-[#FAFAFA]">Model Comparison (Synthetic Benchmark)</h3>
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2">
+          <Cpu className="w-4 h-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
+          <h3 className="text-xs font-semibold text-[var(--text-primary)]">
+            Model Comparison (Synthetic Benchmark)
+          </h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#27272A] text-[#A1A1AA]">
+              <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
                 <th className="px-4 py-2.5">Model</th>
                 <th className="px-4 py-2.5">Precision</th>
                 <th className="px-4 py-2.5">Recall</th>
@@ -184,16 +252,18 @@ export default function ModelPerformanceTab() {
                 <th className="px-4 py-2.5">Inference</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#27272A] font-mono tabular-nums">
+            <tbody className="divide-y divide-[var(--border-subtle)] font-mono tabular-nums">
               {modelComparison.map((m) => (
-                <tr key={m.name} className="hover:bg-[#18181B] h-[42px]">
-                  <td className="px-4 py-2 text-[#FAFAFA] font-sans font-medium">{m.name}</td>
-                  <td className="px-4 py-2 text-[#FAFAFA]">{m.precision.toFixed(2)}</td>
-                  <td className="px-4 py-2 text-[#FAFAFA]">{m.recall.toFixed(2)}</td>
-                  <td className="px-4 py-2 text-[#3B82F6] font-semibold">{m.f1.toFixed(2)}</td>
-                  <td className="px-4 py-2 text-[#A1A1AA]">{m.rocAuc.toFixed(2)}</td>
-                  <td className="px-4 py-2 text-[#A1A1AA]">{m.avgPrecision.toFixed(2)}</td>
-                  <td className="px-4 py-2 text-[#71717A]">{m.inferenceMs} ms</td>
+                <tr key={m.name} className="hover:bg-[var(--bg-elevated)] h-[42px]">
+                  <td className="px-4 py-2 text-[var(--text-primary)] font-sans font-medium">{m.name}</td>
+                  <td className="px-4 py-2 text-[var(--text-primary)]">{m.precision.toFixed(2)}</td>
+                  <td className="px-4 py-2 text-[var(--text-primary)]">{m.recall.toFixed(2)}</td>
+                  <td className="px-4 py-2 font-semibold" style={{ color: palette.primaryBlue }}>
+                    {m.f1.toFixed(2)}
+                  </td>
+                  <td className="px-4 py-2 text-[var(--text-secondary)]">{m.rocAuc.toFixed(2)}</td>
+                  <td className="px-4 py-2 text-[var(--text-secondary)]">{m.avgPrecision.toFixed(2)}</td>
+                  <td className="px-4 py-2 text-[var(--text-muted)]">{m.inferenceMs} ms</td>
                 </tr>
               ))}
             </tbody>
