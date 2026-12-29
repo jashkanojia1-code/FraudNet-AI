@@ -1,3 +1,5 @@
+const detectionRouter = require('./routes/detection');
+const analyticsRouter = require('./routes/analytics');
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
@@ -38,6 +40,9 @@ app.get('/api/v1/health', (req, res) => {
 
 // API routes
 app.use('/api/v1/transactions', transactionsRouter);
+
+app.use('/api/v1/detection', detectionRouter);
+app.use('/api/v1/analytics', analyticsRouter);
 
 // 404 handler 
 app.use((req, res) => {
