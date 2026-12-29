@@ -1,7 +1,7 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import cytoscape from 'cytoscape';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
-import { Upload, Play, ShieldAlert, Network, CheckCircle2, AlertTriangle, Search } from 'lucide-react';
+import { Upload, Play, ShieldAlert, Network, CheckCircle2, AlertTriangle, Search, Layers } from 'lucide-react';
 import { MOCK_DETECTION, MOCK_UPLOAD_RESULT } from './mockData';
 
 const API_BASE = 'http://localhost:5000/api/v1';
@@ -11,6 +11,7 @@ export default function App() {
   const [detection, setDetection] = useState(MOCK_DETECTION);
   const [selectedAlert, setSelectedAlert] = useState(MOCK_DETECTION.alerts[0] || null);
   const [selectedAccount, setSelectedAccount] = useState(null);
+  const [selectedNetwork, setSelectedNetwork] = useState(null);
   const [severityFilter, setSeverityFilter] = useState('all');
   const [patternFilter, setPatternFilter] = useState('all');
   const [accountQuery, setAccountQuery] = useState('');
@@ -21,6 +22,7 @@ export default function App() {
   const cyRef = useRef(null);
 
   const allAlerts = detection.alerts || [];
+  const networks = detection.networks || [];
 
   const patternOptions = useMemo(() => {
     return ['all', ...new Set(allAlerts.map((a) => a.pattern_type).filter(Boolean))];
@@ -29,13 +31,23 @@ export default function App() {
   const filteredAlerts = useMemo(() => {
     const q = accountQuery.trim().toLowerCase();
     return allAlerts.filter((alert) => {
+      const accounts = alert.involved_account_ids || [];
       const matchesSeverity = severityFilter === 'all' || alert.severity === severityFilter;
       const matchesPattern = patternFilter === 'all' || alert.pattern_type === patternFilter;
-      const accounts = alert.involved_account_ids || [];
       const matchesQuery = !q || accounts.some((acc) => acc.toLowerCase().includes(q));
-      return matchesSeverity && matchesPattern && matchesQuery;
+      const matchesNetwork =
+        !selectedNetwork ||
+        (selectedNetwork.accounts || []).some((acc) => accounts.includes(acc));
+      return matchesSeverity && matchesPattern && matchesQuery && matchesNetwork;
     });
-  }, [allAlerts, severityFilter, patternFilter, accountQuery]);
+  }, [allAlerts, severityFilter, patternFilter, accountQuery, selectedNetwork]);
+
+  const accountSummary = useMemo(() => {
+    if (!selectedAccount) return null;
+    const related = allAlerts.filter((a) => (a.involved_account_ids || []).includes(selectedAccount));
+    const txIds = [...new Set(related.flatMap((a) => a.supporting_transaction_ids || []))];
+    return { account: selectedAccount, alertCount: related.length, txIds };
+  }, [selectedAccount, allAlerts]);
 
   const chartData = useMemo(() => {
     return Object.values(
@@ -199,6 +211,7 @@ export default function App() {
       setSeverityFilter('all');
       setPatternFilter('all');
       setAccountQuery('');
+      setSelectedNetwork(null);
       setSelectedAlert(data.alerts?.[0] || null);
       setSelectedAccount(null);
       setStatusMsg(`Live detection complete: ${data.alerts?.length || 0} alerts.`);
@@ -310,6 +323,15 @@ export default function App() {
               </option>
             ))}
           </select>
+
+          {selectedNetwork && (
+            <button
+              onClick={() => setSelectedNetwork(null)}
+              className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg"
+            >
+              Clear {selectedNetwork.network_id}
+            </button>
+          )}
         </section>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -327,22 +349,50 @@ export default function App() {
               className="h-[420px] min-h-[420px] w-full rounded-lg border border-slate-200 bg-slate-50"
             />
 
-            <div className="pt-2">
-              <h3 className="text-sm font-semibold mb-2">Alerts by Pattern Type</h3>
-              {chartData.length === 0 ? (
-                <p className="text-xs text-slate-500">No pattern counts match the current filters.</p>
-              ) : (
-                <div className="h-40 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chartData}>
-                      <XAxis dataKey="pattern" tick={{ fontSize: 11 }} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                      <Tooltip />
-                      <Bar dataKey="count" fill="#dc2626" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              <div>
+                <h3 className="text-sm font-semibold mb-2">Alerts by Pattern Type</h3>
+                {chartData.length === 0 ? (
+                  <p className="text-xs text-slate-500">No pattern counts match the current filters.</p>
+                ) : (
+                  <div className="h-40 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={chartData}>
+                        <XAxis dataKey="pattern" tick={{ fontSize: 11 }} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                        <Tooltip />
+                        <Bar dataKey="count" fill="#dc2626" radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <h3 className="text-sm font-semibold mb-2 flex items-center gap-1.5">
+                  <Layers className="w-4 h-4 text-slate-600" />
+                  Suspicious Networks ({networks.length})
+                </h3>
+                <div className="space-y-2 max-h-40 overflow-y-auto">
+                  {networks.map((net) => (
+                    <button
+                      key={net.network_id}
+                      onClick={() => setSelectedNetwork(net)}
+                      className={`w-full text-left p-2.5 rounded-lg border text-xs ${
+                        selectedNetwork?.network_id === net.network_id
+                          ? 'border-slate-900 bg-slate-100'
+                          : 'border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      <div className="font-semibold flex justify-between">
+                        <span>{net.network_id}</span>
+                        <span>{net.alert_count} alerts</span>
+                      </div>
+                      <p className="text-slate-600 truncate mt-0.5">{(net.accounts || []).join(', ')}</p>
+                    </button>
+                  ))}
                 </div>
-              )}
+              </div>
             </div>
           </section>
 
@@ -373,6 +423,14 @@ export default function App() {
                     <p className="text-xs text-slate-600 mt-1">{alert.short_explanation}</p>
                   </button>
                 ))}
+              </div>
+            )}
+
+            {accountSummary && (
+              <div className="border-t pt-3 text-xs space-y-1 bg-slate-50 p-3 rounded-lg">
+                <div className="font-semibold text-slate-800">Account Drill-Down: {accountSummary.account}</div>
+                <p>Linked alerts: {accountSummary.alertCount}</p>
+                <p>Transactions: {accountSummary.txIds.join(', ') || 'None'}</p>
               </div>
             )}
 
