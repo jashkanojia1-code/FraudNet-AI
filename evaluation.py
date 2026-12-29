@@ -1,4 +1,3 @@
-"""Top-level Member 3 entrypoint for synthetic benchmark and evaluation."""
 
 from __future__ import annotations
 
