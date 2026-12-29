@@ -82,30 +82,38 @@ export default function FraudPatternsPage({ transactions, detection, dataMode })
                   <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium">
                     <th className="px-4 py-2.5">Severity</th>
                     <th className="px-4 py-2.5">Pattern Type</th>
+                    <th className="px-4 py-2.5">Time Window</th>
                     <th className="px-4 py-2.5">Affected Accounts</th>
                     <th className="px-4 py-2.5">Transactions</th>
                     <th className="px-4 py-2.5">Indicator Summary</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)]">
-                  {alerts.map((alert, idx) => (
-                    <tr
-                      key={`${alert.pattern_type}_${idx}`}
-                      className="hover:bg-[var(--bg-elevated)] transition-colors h-[44px]"
-                    >
-                      <td className="px-4 py-2.5">
-                        <RiskBadge severity={alert.severity} />
-                      </td>
-                      <td className="px-4 py-2.5 font-mono text-[var(--text-primary)]">{alert.pattern_type}</td>
-                      <td className="px-4 py-2.5 font-mono text-[var(--text-secondary)]">
-                        {(alert.involved_account_ids || []).join(', ')}
-                      </td>
-                      <td className="px-4 py-2.5 font-mono tabular-nums text-[var(--text-muted)]">
-                        {(alert.supporting_transaction_ids || []).join(', ')}
-                      </td>
-                      <td className="px-4 py-2.5 text-[var(--text-secondary)]">{alert.short_explanation}</td>
-                    </tr>
-                  ))}
+                  {alerts.map((alert, idx) => {
+                    const tw =
+                      typeof alert.time_window === 'object' && alert.time_window !== null
+                        ? `${alert.time_window.start || ''} – ${alert.time_window.end || ''}`
+                        : alert.time_window || '—';
+                    return (
+                      <tr
+                        key={`${alert.pattern_type}_${idx}`}
+                        className="hover:bg-[var(--bg-elevated)] transition-colors h-[44px]"
+                      >
+                        <td className="px-4 py-2.5">
+                          <RiskBadge severity={alert.severity} />
+                        </td>
+                        <td className="px-4 py-2.5 font-mono text-[var(--text-primary)]">{alert.pattern_type}</td>
+                        <td className="px-4 py-2.5 font-mono tabular-nums text-[var(--text-muted)]">{tw}</td>
+                        <td className="px-4 py-2.5 font-mono text-[var(--text-secondary)]">
+                          {(alert.involved_account_ids || []).join(', ')}
+                        </td>
+                        <td className="px-4 py-2.5 font-mono tabular-nums text-[var(--text-muted)]">
+                          {(alert.supporting_transaction_ids || []).join(', ')}
+                        </td>
+                        <td className="px-4 py-2.5 text-[var(--text-secondary)]">{alert.short_explanation}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

@@ -61,6 +61,7 @@ This document defines the exact REST endpoints and JSON shapes consumed by the F
       "pattern_type": "circular_transaction",
       "severity": "critical",
       "involved_account_ids": ["ACC_101", "ACC_102", "ACC_103"],
+      "time_window": "2026-12-20T10:00:00Z – 10:20:00Z (20 min)",
       "supporting_transaction_ids": ["TXN001", "TXN002", "TXN003"],
       "short_explanation": "Cycle detected: ACC_101 -> ACC_102 -> ACC_103 -> ACC_101."
     }
