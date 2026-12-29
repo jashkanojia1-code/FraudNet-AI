@@ -1,7 +1,7 @@
-﻿import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import cytoscape from 'cytoscape';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
-import { Upload, Play, ShieldAlert, Network, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Upload, Play, ShieldAlert, Network, CheckCircle2, AlertTriangle, Search } from 'lucide-react';
 import { MOCK_DETECTION, MOCK_UPLOAD_RESULT } from './mockData';
 
 const API_BASE = 'http://localhost:5000/api/v1';
@@ -11,21 +11,50 @@ export default function App() {
   const [detection, setDetection] = useState(MOCK_DETECTION);
   const [selectedAlert, setSelectedAlert] = useState(MOCK_DETECTION.alerts[0] || null);
   const [selectedAccount, setSelectedAccount] = useState(null);
+  const [severityFilter, setSeverityFilter] = useState('all');
+  const [patternFilter, setPatternFilter] = useState('all');
+  const [accountQuery, setAccountQuery] = useState('');
   const [statusMsg, setStatusMsg] = useState('Showing mock data. Upload a CSV or run detection.');
   const [loading, setLoading] = useState(false);
 
   const cyContainerRef = useRef(null);
   const cyRef = useRef(null);
 
-  const alerts = detection.alerts || [];
-  const chartData = Object.values(
-    alerts.reduce((acc, item) => {
-      const key = item.pattern_type || 'unknown';
-      acc[key] = acc[key] || { pattern: key, count: 0 };
-      acc[key].count += 1;
-      return acc;
-    }, {})
-  );
+  const allAlerts = detection.alerts || [];
+
+  const patternOptions = useMemo(() => {
+    return ['all', ...new Set(allAlerts.map((a) => a.pattern_type).filter(Boolean))];
+  }, [allAlerts]);
+
+  const filteredAlerts = useMemo(() => {
+    const q = accountQuery.trim().toLowerCase();
+    return allAlerts.filter((alert) => {
+      const matchesSeverity = severityFilter === 'all' || alert.severity === severityFilter;
+      const matchesPattern = patternFilter === 'all' || alert.pattern_type === patternFilter;
+      const accounts = alert.involved_account_ids || [];
+      const matchesQuery = !q || accounts.some((acc) => acc.toLowerCase().includes(q));
+      return matchesSeverity && matchesPattern && matchesQuery;
+    });
+  }, [allAlerts, severityFilter, patternFilter, accountQuery]);
+
+  const chartData = useMemo(() => {
+    return Object.values(
+      filteredAlerts.reduce((acc, item) => {
+        const key = item.pattern_type || 'unknown';
+        acc[key] = acc[key] || { pattern: key, count: 0 };
+        acc[key].count += 1;
+        return acc;
+      }, {})
+    );
+  }, [filteredAlerts]);
+
+  useEffect(() => {
+    if (filteredAlerts.length === 0) {
+      setSelectedAlert(null);
+    } else if (!filteredAlerts.includes(selectedAlert)) {
+      setSelectedAlert(filteredAlerts[0]);
+    }
+  }, [filteredAlerts, selectedAlert]);
 
   useEffect(() => {
     if (!cyContainerRef.current) return;
@@ -33,7 +62,7 @@ export default function App() {
     const nodeIds = new Set();
     const edges = [];
 
-    alerts.forEach((alert, idx) => {
+    filteredAlerts.forEach((alert, idx) => {
       const accounts = alert.involved_account_ids || [];
       accounts.forEach((acc) => nodeIds.add(acc));
       for (let i = 0; i < accounts.length - 1; i++) {
@@ -109,7 +138,7 @@ export default function App() {
     cy.on('tap', 'node', (evt) => {
       const accountId = evt.target.id();
       setSelectedAccount(accountId);
-      const match = alerts.find((a) => (a.involved_account_ids || []).includes(accountId));
+      const match = filteredAlerts.find((a) => (a.involved_account_ids || []).includes(accountId));
       if (match) setSelectedAlert(match);
     });
 
@@ -120,13 +149,13 @@ export default function App() {
       cy.destroy();
       cyRef.current = null;
     };
-  }, [detection]);
+  }, [filteredAlerts]);
 
   useEffect(() => {
     const cy = cyRef.current;
     if (!cy) return;
     const activeAccounts = new Set(selectedAlert?.involved_account_ids || []);
-    const activeIndex = alerts.indexOf(selectedAlert);
+    const activeIndex = filteredAlerts.indexOf(selectedAlert);
 
     cy.elements().removeClass('highlighted');
     cy.nodes().forEach((node) => {
@@ -135,7 +164,7 @@ export default function App() {
     cy.edges().forEach((edge) => {
       if (edge.data('alertIndex') === activeIndex) edge.addClass('highlighted');
     });
-  }, [selectedAlert, detection]);
+  }, [selectedAlert, filteredAlerts]);
 
   async function handleFileUpload(e) {
     const file = e.target.files?.[0];
@@ -167,6 +196,9 @@ export default function App() {
       if (!res.ok) throw new Error('Detection failed');
       const data = await res.json();
       setDetection(data);
+      setSeverityFilter('all');
+      setPatternFilter('all');
+      setAccountQuery('');
       setSelectedAlert(data.alerts?.[0] || null);
       setSelectedAccount(null);
       setStatusMsg(`Live detection complete: ${data.alerts?.length || 0} alerts.`);
@@ -243,6 +275,43 @@ export default function App() {
           </section>
         )}
 
+        <section className="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center gap-3">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <input
+              type="text"
+              value={accountQuery}
+              onChange={(e) => setAccountQuery(e.target.value)}
+              placeholder="Search account ID (e.g. ACC_300)..."
+              className="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg"
+            />
+          </div>
+
+          <select
+            value={severityFilter}
+            onChange={(e) => setSeverityFilter(e.target.value)}
+            className="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white"
+          >
+            <option value="all">All severities</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+
+          <select
+            value={patternFilter}
+            onChange={(e) => setPatternFilter(e.target.value)}
+            className="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white"
+          >
+            {patternOptions.map((pat) => (
+              <option key={pat} value={pat}>
+                {pat === 'all' ? 'All patterns' : pat}
+              </option>
+            ))}
+          </select>
+        </section>
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <section className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-4 space-y-4">
             <div className="flex items-center justify-between">
@@ -261,7 +330,7 @@ export default function App() {
             <div className="pt-2">
               <h3 className="text-sm font-semibold mb-2">Alerts by Pattern Type</h3>
               {chartData.length === 0 ? (
-                <p className="text-xs text-slate-500">No pattern counts to chart yet.</p>
+                <p className="text-xs text-slate-500">No pattern counts match the current filters.</p>
               ) : (
                 <div className="h-40 w-full">
                   <ResponsiveContainer width="100%" height="100%">
@@ -280,14 +349,14 @@ export default function App() {
           <section className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col gap-4">
             <h2 className="font-semibold flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 text-red-600" />
-              Alerts ({alerts.length})
+              Alerts ({filteredAlerts.length})
             </h2>
 
-            {alerts.length === 0 ? (
-              <p className="text-sm text-slate-500">No suspicious patterns detected for this dataset.</p>
+            {filteredAlerts.length === 0 ? (
+              <p className="text-sm text-slate-500">No alerts match these filters or dataset.</p>
             ) : (
               <div className="space-y-2 max-h-64 overflow-y-auto">
-                {alerts.map((alert, i) => (
+                {filteredAlerts.map((alert, i) => (
                   <button
                     key={i}
                     onClick={() => setSelectedAlert(alert)}
