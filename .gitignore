@@ -1,0 +1,23 @@
+# Node / Express / Frontend
+node_modules/
+.env
+*.log
+uploads/
+backend/uploads/
+audit_logs/
+
+# Python / ML / Tests
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+artifacts/
+
+# OS
+.DS_Store
