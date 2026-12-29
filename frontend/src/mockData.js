@@ -16,13 +16,14 @@
 
 export const MOCK_DETECTION = {
   summary: {
-    total_transactions: 11,
-    networks_found: 2,
-    alerts_count: 3
+    total_transactions: 13,
+    networks_found: 3,
+    alerts_count: 5
   },
   networks: [
     { network_id: 'NET_1', accounts: ['ACC_101', 'ACC_102', 'ACC_103'], alert_count: 1 },
-    { network_id: 'NET_2', accounts: ['ACC_300', 'ACC_301', 'ACC_302', 'ACC_303', 'ACC_304', 'ACC_305'], alert_count: 2 }
+    { network_id: 'NET_2', accounts: ['ACC_201', 'ACC_202', 'ACC_203', 'ACC_204'], alert_count: 1 },
+    { network_id: 'NET_3', accounts: ['ACC_300', 'ACC_301', 'ACC_302', 'ACC_303', 'ACC_304', 'ACC_305'], alert_count: 3 }
   ],
   alerts: [
     {
@@ -30,21 +31,35 @@ export const MOCK_DETECTION = {
       severity: 'critical',
       involved_account_ids: ['ACC_101', 'ACC_102', 'ACC_103'],
       supporting_transaction_ids: ['TXN001', 'TXN002', 'TXN003'],
-      short_explanation: 'Cycle detected: ACC_101 -> ACC_102 -> ACC_103 -> ACC_101.'
+      short_explanation: 'Cycle detected: ACC_101 -> ACC_102 -> ACC_103 -> ACC_101 within 20 minutes.'
+    },
+    {
+      pattern_type: 'layering',
+      severity: 'medium',
+      involved_account_ids: ['ACC_201', 'ACC_202', 'ACC_203', 'ACC_204'],
+      supporting_transaction_ids: ['TXN004', 'TXN005', 'TXN006'],
+      short_explanation: '3-hop layering chain: ACC_201 -> ACC_202 -> ACC_203 -> ACC_204 with 96% value retention.'
     },
     {
       pattern_type: 'fan_in',
       severity: 'high',
       involved_account_ids: ['ACC_300', 'ACC_301', 'ACC_302', 'ACC_303'],
       supporting_transaction_ids: ['TXN007', 'TXN008', 'TXN009'],
-      short_explanation: 'ACC_300 received funds from 3 distinct accounts within a short window.'
+      short_explanation: 'ACC_300 received funds from 3 distinct accounts within 4 minutes.'
     },
     {
       pattern_type: 'fan_out',
       severity: 'medium',
       involved_account_ids: ['ACC_300', 'ACC_304', 'ACC_305'],
       supporting_transaction_ids: ['TXN010', 'TXN011'],
-      short_explanation: 'ACC_300 sent funds to 2 distinct accounts within a short window.'
+      short_explanation: 'ACC_300 distributed funds to 2 distinct accounts within 2 minutes.'
+    },
+    {
+      pattern_type: 'rapid_movement',
+      severity: 'high',
+      involved_account_ids: ['ACC_300', 'ACC_304', 'ACC_305'],
+      supporting_transaction_ids: ['TXN009', 'TXN010', 'TXN011'],
+      short_explanation: 'ACC_300 forwarded 98% of incoming ₹50,000 within 6-8 minutes of receipt.'
     }
   ]
 };
