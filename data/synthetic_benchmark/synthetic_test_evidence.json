@@ -1,0 +1,465 @@
+[
+  {
+    "pattern_type": "fan_in",
+    "involved_account_ids": [
+      "BANK1:TE_MERCH_00"
+    ],
+    "time_window": {
+      "start": "2026-12-04T00:00:00Z",
+      "end": "2026-12-06T18:00:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00481",
+      "TE_TX_00482",
+      "TE_TX_00483",
+      "TE_TX_00484",
+      "TE_TX_00485",
+      "TE_TX_00486",
+      "TE_TX_00487",
+      "TE_TX_00488",
+      "TE_TX_00489",
+      "TE_TX_00490",
+      "TE_TX_00491",
+      "TE_TX_00492",
+      "TE_TX_00493",
+      "TE_TX_00494",
+      "TE_TX_00495"
+    ],
+    "short_explanation": "High total incoming degree (35 counterparties over 65h).",
+    "severity": 0.62
+  },
+  {
+    "pattern_type": "fan_in",
+    "involved_account_ids": [
+      "BANK1:TE_MERCH_02"
+    ],
+    "time_window": {
+      "start": "2026-12-04T00:00:00Z",
+      "end": "2026-12-06T18:00:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00539",
+      "TE_TX_00540",
+      "TE_TX_00541",
+      "TE_TX_00542",
+      "TE_TX_00543",
+      "TE_TX_00544",
+      "TE_TX_00545",
+      "TE_TX_00546",
+      "TE_TX_00547",
+      "TE_TX_00548",
+      "TE_TX_00549",
+      "TE_TX_00550",
+      "TE_TX_00551",
+      "TE_TX_00552",
+      "TE_TX_00553"
+    ],
+    "short_explanation": "High total incoming degree (29 counterparties over 65h).",
+    "severity": 0.62
+  },
+  {
+    "pattern_type": "fan_in",
+    "involved_account_ids": [
+      "BANK1:TE_MERCH_04"
+    ],
+    "time_window": {
+      "start": "2026-12-04T00:00:00Z",
+      "end": "2026-12-06T18:00:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00604",
+      "TE_TX_00605",
+      "TE_TX_00606",
+      "TE_TX_00607",
+      "TE_TX_00608",
+      "TE_TX_00609",
+      "TE_TX_00610",
+      "TE_TX_00611",
+      "TE_TX_00612",
+      "TE_TX_00613",
+      "TE_TX_00614",
+      "TE_TX_00615",
+      "TE_TX_00616",
+      "TE_TX_00617",
+      "TE_TX_00618"
+    ],
+    "short_explanation": "High total incoming degree (19 counterparties over 65h).",
+    "severity": 0.62
+  },
+  {
+    "pattern_type": "fan_out",
+    "involved_account_ids": [
+      "BANK1:TE_PAYROLL_00"
+    ],
+    "time_window": {
+      "start": "2026-12-04T23:00:00Z",
+      "end": "2026-12-05T01:30:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00662",
+      "TE_TX_00663",
+      "TE_TX_00664",
+      "TE_TX_00665",
+      "TE_TX_00666",
+      "TE_TX_00667",
+      "TE_TX_00668",
+      "TE_TX_00669",
+      "TE_TX_00670",
+      "TE_TX_00671"
+    ],
+    "short_explanation": "Uniform scheduled disbursement to 10 recipients.",
+    "severity": 0.6
+  },
+  {
+    "pattern_type": "fan_out",
+    "involved_account_ids": [
+      "BANK1:TE_PAYROLL_02"
+    ],
+    "time_window": {
+      "start": "2026-12-04T19:00:00Z",
+      "end": "2026-12-04T23:00:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00688",
+      "TE_TX_00689",
+      "TE_TX_00690",
+      "TE_TX_00691",
+      "TE_TX_00692",
+      "TE_TX_00693",
+      "TE_TX_00694",
+      "TE_TX_00695",
+      "TE_TX_00696",
+      "TE_TX_00697",
+      "TE_TX_00698",
+      "TE_TX_00699",
+      "TE_TX_00700",
+      "TE_TX_00701",
+      "TE_TX_00702",
+      "TE_TX_00703"
+    ],
+    "short_explanation": "Uniform scheduled disbursement to 16 recipients.",
+    "severity": 0.6
+  },
+  {
+    "pattern_type": "fan_in",
+    "involved_account_ids": [
+      "BANK2:TE_FI_MULE_00"
+    ],
+    "time_window": {
+      "start": "2026-12-04T23:00:00Z",
+      "end": "2026-12-04T23:21:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00718",
+      "TE_TX_00719",
+      "TE_TX_00720",
+      "TE_TX_00721",
+      "TE_TX_00722",
+      "TE_TX_00723",
+      "TE_TX_00724"
+    ],
+    "short_explanation": "7 distinct accounts sent funds to BANK2:TE_FI_MULE_00 in <30m.",
+    "severity": 0.85
+  },
+  {
+    "pattern_type": "rapid_forwarding",
+    "involved_account_ids": [
+      "BANK2:TE_FI_MULE_00"
+    ],
+    "time_window": {
+      "start": "2026-12-04T23:00:00Z",
+      "end": "2026-12-04T23:39:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00718",
+      "TE_TX_00719",
+      "TE_TX_00720",
+      "TE_TX_00721",
+      "TE_TX_00722",
+      "TE_TX_00723",
+      "TE_TX_00724",
+      "TE_TX_00725"
+    ],
+    "short_explanation": "Forwarded 6655 USD within minutes of fan-in receipt.",
+    "severity": 0.82
+  },
+  {
+    "pattern_type": "fan_in",
+    "involved_account_ids": [
+      "BANK2:TE_FI_MULE_01"
+    ],
+    "time_window": {
+      "start": "2026-12-05T19:00:00Z",
+      "end": "2026-12-05T19:15:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00726",
+      "TE_TX_00727",
+      "TE_TX_00728",
+      "TE_TX_00729",
+      "TE_TX_00730"
+    ],
+    "short_explanation": "5 distinct accounts sent funds to BANK2:TE_FI_MULE_01 in <30m.",
+    "severity": 0.85
+  },
+  {
+    "pattern_type": "rapid_forwarding",
+    "involved_account_ids": [
+      "BANK2:TE_FI_MULE_01"
+    ],
+    "time_window": {
+      "start": "2026-12-05T19:00:00Z",
+      "end": "2026-12-05T19:33:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00726",
+      "TE_TX_00727",
+      "TE_TX_00728",
+      "TE_TX_00729",
+      "TE_TX_00730",
+      "TE_TX_00731"
+    ],
+    "short_explanation": "Forwarded 4484 USD within minutes of fan-in receipt.",
+    "severity": 0.82
+  },
+  {
+    "pattern_type": "fan_in",
+    "involved_account_ids": [
+      "BANK2:TE_FI_MULE_02"
+    ],
+    "time_window": {
+      "start": "2026-12-05T20:00:00Z",
+      "end": "2026-12-05T20:24:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00732",
+      "TE_TX_00733",
+      "TE_TX_00734",
+      "TE_TX_00735",
+      "TE_TX_00736",
+      "TE_TX_00737",
+      "TE_TX_00738",
+      "TE_TX_00739"
+    ],
+    "short_explanation": "8 distinct accounts sent funds to BANK2:TE_FI_MULE_02 in <30m.",
+    "severity": 0.85
+  },
+  {
+    "pattern_type": "rapid_forwarding",
+    "involved_account_ids": [
+      "BANK2:TE_FI_MULE_02"
+    ],
+    "time_window": {
+      "start": "2026-12-05T20:00:00Z",
+      "end": "2026-12-05T20:42:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00732",
+      "TE_TX_00733",
+      "TE_TX_00734",
+      "TE_TX_00735",
+      "TE_TX_00736",
+      "TE_TX_00737",
+      "TE_TX_00738",
+      "TE_TX_00739",
+      "TE_TX_00740"
+    ],
+    "short_explanation": "Forwarded 8762 USD within minutes of fan-in receipt.",
+    "severity": 0.82
+  },
+  {
+    "pattern_type": "fan_out",
+    "involved_account_ids": [
+      "BANK2:TE_FO_DIST_00"
+    ],
+    "time_window": {
+      "start": "2026-12-05T19:00:00Z",
+      "end": "2026-12-05T19:25:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00742",
+      "TE_TX_00743",
+      "TE_TX_00744",
+      "TE_TX_00745",
+      "TE_TX_00746",
+      "TE_TX_00747",
+      "TE_TX_00748"
+    ],
+    "short_explanation": "Rapid dispersion to 7 recipients within 30m.",
+    "severity": 0.84
+  },
+  {
+    "pattern_type": "fan_out",
+    "involved_account_ids": [
+      "BANK2:TE_FO_DIST_01"
+    ],
+    "time_window": {
+      "start": "2026-12-04T19:00:00Z",
+      "end": "2026-12-04T19:28:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00750",
+      "TE_TX_00751",
+      "TE_TX_00752",
+      "TE_TX_00753",
+      "TE_TX_00754",
+      "TE_TX_00755",
+      "TE_TX_00756",
+      "TE_TX_00757"
+    ],
+    "short_explanation": "Rapid dispersion to 8 recipients within 30m.",
+    "severity": 0.84
+  },
+  {
+    "pattern_type": "fan_out",
+    "involved_account_ids": [
+      "BANK2:TE_FO_DIST_02"
+    ],
+    "time_window": {
+      "start": "2026-12-05T19:00:00Z",
+      "end": "2026-12-05T19:28:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00759",
+      "TE_TX_00760",
+      "TE_TX_00761",
+      "TE_TX_00762",
+      "TE_TX_00763",
+      "TE_TX_00764",
+      "TE_TX_00765",
+      "TE_TX_00766"
+    ],
+    "short_explanation": "Rapid dispersion to 8 recipients within 30m.",
+    "severity": 0.84
+  },
+  {
+    "pattern_type": "layering",
+    "involved_account_ids": [
+      "BANK1:TE_LY_00_0",
+      "BANK2:TE_LY_00_1",
+      "BANK3:TE_LY_00_2",
+      "BANK1:TE_LY_00_3",
+      "BANK2:TE_LY_00_4"
+    ],
+    "time_window": {
+      "start": "2026-12-05T05:00:00Z",
+      "end": "2026-12-05T05:55:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00767",
+      "TE_TX_00768",
+      "TE_TX_00769",
+      "TE_TX_00770"
+    ],
+    "short_explanation": "4-hop time-ordered layering chain across 5 accounts.",
+    "severity": 0.89
+  },
+  {
+    "pattern_type": "layering",
+    "involved_account_ids": [
+      "BANK1:TE_LY_01_0",
+      "BANK2:TE_LY_01_1",
+      "BANK3:TE_LY_01_2",
+      "BANK1:TE_LY_01_3",
+      "BANK2:TE_LY_01_4"
+    ],
+    "time_window": {
+      "start": "2026-12-04T10:00:00Z",
+      "end": "2026-12-04T11:19:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00771",
+      "TE_TX_00772",
+      "TE_TX_00773",
+      "TE_TX_00774"
+    ],
+    "short_explanation": "4-hop time-ordered layering chain across 5 accounts.",
+    "severity": 0.89
+  },
+  {
+    "pattern_type": "cycle",
+    "involved_account_ids": [
+      "BANK1:TE_CYC_00_0",
+      "BANK2:TE_CYC_00_1",
+      "BANK3:TE_CYC_00_2"
+    ],
+    "time_window": {
+      "start": "2026-12-06T02:00:00Z",
+      "end": "2026-12-06T02:31:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00775",
+      "TE_TX_00776",
+      "TE_TX_00777"
+    ],
+    "short_explanation": "Chronological 3-hop circular flow returning 94% of funds to origin.",
+    "severity": 0.92
+  },
+  {
+    "pattern_type": "cycle",
+    "involved_account_ids": [
+      "BANK1:TE_CYC_01_0",
+      "BANK2:TE_CYC_01_1",
+      "BANK3:TE_CYC_01_2"
+    ],
+    "time_window": {
+      "start": "2026-12-04T20:00:00Z",
+      "end": "2026-12-04T20:24:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00778",
+      "TE_TX_00779",
+      "TE_TX_00780"
+    ],
+    "short_explanation": "Chronological 3-hop circular flow returning 94% of funds to origin.",
+    "severity": 0.92
+  },
+  {
+    "pattern_type": "rapid_forwarding",
+    "involved_account_ids": [
+      "BANK2:TE_RF_MULE_00"
+    ],
+    "time_window": {
+      "start": "2026-12-05T03:00:00Z",
+      "end": "2026-12-05T03:18:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00781",
+      "TE_TX_00782"
+    ],
+    "short_explanation": "Received funds and forwarded 95% within <20 minutes.",
+    "severity": 0.85
+  },
+  {
+    "pattern_type": "rapid_forwarding",
+    "involved_account_ids": [
+      "BANK2:TE_RF_MULE_01"
+    ],
+    "time_window": {
+      "start": "2026-12-05T09:00:00Z",
+      "end": "2026-12-05T09:18:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00783",
+      "TE_TX_00784"
+    ],
+    "short_explanation": "Received funds and forwarded 95% within <20 minutes.",
+    "severity": 0.85
+  },
+  {
+    "pattern_type": "rapid_forwarding",
+    "involved_account_ids": [
+      "BANK2:TE_RF_MULE_02"
+    ],
+    "time_window": {
+      "start": "2026-12-05T12:00:00Z",
+      "end": "2026-12-05T12:18:00Z"
+    },
+    "supporting_transaction_ids": [
+      "TE_TX_00785",
+      "TE_TX_00786"
+    ],
+    "short_explanation": "Received funds and forwarded 95% within <20 minutes.",
+    "severity": 0.85
+  }
+]
