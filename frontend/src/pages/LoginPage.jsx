@@ -1,5 +1,6 @@
-import { Moon, Network, ShieldCheck, Sun, Users } from 'lucide-react';
+import { Moon, ShieldCheck, Sun, Users } from 'lucide-react';
 import LoginForm from '../components/LoginForm';
+import BrandLogo from '../components/ui/BrandLogo';
 import { useTheme } from '../context/ThemeContext';
 import { getAuthAuditLog, getRegisteredUsers } from '../data/authStore';
 
@@ -13,9 +14,7 @@ export default function LoginPage({ onAuthenticate }) {
       <div className="motion-enter max-w-md w-full mx-auto flex-1 flex flex-col justify-center gap-5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-center">
-              <Network className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={1.5} />
-            </div>
+            <BrandLogo size={36} />
             <div>
               <h1 className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
                 FraudNet AI

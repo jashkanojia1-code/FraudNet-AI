@@ -1,6 +1,7 @@
-import { LogOut, Moon, Network, Sun, Upload, X } from 'lucide-react';
+import { LogOut, Moon, Sun, Upload, X } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { WORKSPACE_SECTIONS } from '../../data/navigation';
+import BrandLogo from '../ui/BrandLogo';
 
 export default function Sidebar({
   activeSection,
@@ -16,8 +17,8 @@ export default function Sidebar({
   const navContent = (
     <div className="flex flex-col h-full bg-[var(--bg-shell)] border-r border-[var(--border-subtle)] w-[228px]">
       <div className="h-[50px] px-4 border-b border-[var(--border-subtle)] flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Network className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={1.5} />
+        <div className="flex items-center gap-2.5">
+          <BrandLogo size={26} />
           <span className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
             FraudNet AI
           </span>

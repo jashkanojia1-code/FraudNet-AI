@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ArrowRight, CheckCircle2, Database, FileSpreadsheet, LogOut, Moon, Network, Sun, Upload } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Database, FileSpreadsheet, LogOut, Moon, Sun, Upload } from 'lucide-react';
 import ErrorAlertCard from '../components/ErrorAlertCard';
 import FancyButton from '../components/FancyButton';
 import GhostLoader from '../components/GhostLoader';
+import BrandLogo from '../components/ui/BrandLogo';
 import { EmptyState, ErrorBanner, SkeletonBlock } from '../components/ui/StateViews';
 import { useTheme } from '../context/ThemeContext';
 
@@ -68,7 +69,7 @@ export default function UploadPage({
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col">
       <header className="h-[52px] border-b border-[var(--border-subtle)] bg-[var(--bg-shell)] px-6 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <Network className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={1.5} />
+          <BrandLogo size={26} />
           <span className="text-sm font-semibold tracking-tight">FraudNet AI</span>
           <span className="text-xs text-[var(--text-muted)]">/</span>
           <span className="text-xs text-[var(--text-secondary)]">CSV Ingestion</span>
