@@ -1,18 +1,22 @@
-let state = {
-  datasetId: null,
-  filename: null,
-  uploadedAt: null,
-  transactions: [],
-  lastDetection: null
-};
+function emptyState() {
+  return {
+    datasetId: null,
+    filename: null,
+    uploadedAt: null,
+    transactions: [],
+    lastDetection: null
+  };
+}
+
+let state = emptyState();
 
 function setDataset({ filename, transactions }) {
   state = {
+    ...emptyState(),
     datasetId: `ds_${Date.now()}`,
     filename: filename || 'uploaded.csv',
     uploadedAt: new Date().toISOString(),
-    transactions,
-    lastDetection: null
+    transactions
   };
   return state;
 }
@@ -26,13 +30,7 @@ function getState() {
 }
 
 function reset() {
-  state = {
-    datasetId: null,
-    filename: null,
-    uploadedAt: null,
-    transactions: [],
-    lastDetection: null
-  };
+  state = emptyState();
 }
 
 module.exports = {

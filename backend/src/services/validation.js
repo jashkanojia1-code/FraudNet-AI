@@ -7,46 +7,49 @@ const REQUIRED_COLUMNS = [
   'currency'
 ];
 
+function clean(value) {
+  return value === undefined || value === null ? '' : String(value).trim();
+}
+
+function stripBom(header) {
+  return String(header).replace(/^\uFEFF/, '').trim();
+}
+
 function getMissingColumns(headers = []) {
-  const normalized = new Set(headers.map((h) => String(h).replace(/^\uFEFF/, '').trim()));
-  return REQUIRED_COLUMNS.filter((col) => !normalized.has(col));
+  const present = new Set(headers.map(stripBom));
+  return REQUIRED_COLUMNS.filter((col) => !present.has(col));
 }
 
 function validateRow(row, rowNumber, seenIds) {
   const errors = [];
 
   for (const field of REQUIRED_COLUMNS) {
-    const val = row[field];
-    if (val === undefined || val === null || String(val).trim() === '') {
+    if (!clean(row[field])) {
       errors.push(`Missing ${field}`);
     }
   }
 
-  const txId = row.transaction_id ? String(row.transaction_id).trim() : '';
+  const txId = clean(row.transaction_id);
   if (txId && seenIds.has(txId)) {
     errors.push(`Duplicate transaction_id: ${txId}`);
   }
 
-  const rawAmount = row.amount !== undefined && row.amount !== null ? String(row.amount).trim() : '';
+  const rawAmount = clean(row.amount);
   const amount = Number(rawAmount);
-  if (rawAmount !== '' && (Number.isNaN(amount) || !Number.isFinite(amount) || amount <= 0)) {
+  if (rawAmount && (!Number.isFinite(amount) || amount <= 0)) {
     errors.push(`Invalid amount: ${row.amount}`);
   }
 
-  const rawTimestamp = row.timestamp !== undefined && row.timestamp !== null ? String(row.timestamp).trim() : '';
+  const rawTimestamp = clean(row.timestamp);
   const parsedDate = new Date(rawTimestamp);
-  if (rawTimestamp !== '' && Number.isNaN(parsedDate.getTime())) {
+  if (rawTimestamp && Number.isNaN(parsedDate.getTime())) {
     errors.push(`Invalid timestamp: ${row.timestamp}`);
   }
 
   if (errors.length > 0) {
     return {
       valid: false,
-      errorRecord: {
-        row: rowNumber,
-        transaction_id: txId || null,
-        errors
-      }
+      errorRecord: { row: rowNumber, transaction_id: txId || null, errors }
     };
   }
 
@@ -55,19 +58,17 @@ function validateRow(row, rowNumber, seenIds) {
   const normalized = {
     transaction_id: txId,
     timestamp: parsedDate.toISOString(),
-    source_account: String(row.source_account).trim(),
-    destination_account: String(row.destination_account).trim(),
+    source_account: clean(row.source_account),
+    destination_account: clean(row.destination_account),
     amount,
-    currency: String(row.currency).trim().toUpperCase(),
-    dataset_source:
-      row.dataset_source && String(row.dataset_source).trim() !== ''
-        ? String(row.dataset_source).trim()
-        : 'uploaded_csv'
+    currency: clean(row.currency).toUpperCase(),
+    dataset_source: clean(row.dataset_source) || 'uploaded_csv'
   };
 
-  // Optional
-  if (row.label && String(row.label).trim() !== '') {
-    normalized.label = String(row.label).trim().toLowerCase();
+  // Optional evaluation label; keep out of ML/graph features
+  const label = clean(row.label);
+  if (label) {
+    normalized.label = label.toLowerCase();
   }
 
   return { valid: true, normalized };
@@ -75,6 +76,7 @@ function validateRow(row, rowNumber, seenIds) {
 
 module.exports = {
   REQUIRED_COLUMNS,
+  stripBom,
   getMissingColumns,
   validateRow
 };
