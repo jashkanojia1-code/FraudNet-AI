@@ -1,6 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import cytoscape from 'cytoscape';
-import { Upload, Play, ShieldAlert, Network } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { Upload, Play, ShieldAlert, Network, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { MOCK_DETECTION, MOCK_UPLOAD_RESULT } from './mockData';
 
 const API_BASE = 'http://localhost:5000/api/v1';
@@ -8,12 +9,23 @@ const API_BASE = 'http://localhost:5000/api/v1';
 export default function App() {
   const [uploadInfo, setUploadInfo] = useState(null);
   const [detection, setDetection] = useState(MOCK_DETECTION);
-  const [selectedAlert, setSelectedAlert] = useState(MOCK_DETECTION.alerts[0]);
+  const [selectedAlert, setSelectedAlert] = useState(MOCK_DETECTION.alerts[0] || null);
+  const [selectedAccount, setSelectedAccount] = useState(null);
   const [statusMsg, setStatusMsg] = useState('Showing mock data. Upload a CSV or run detection.');
   const [loading, setLoading] = useState(false);
 
   const cyContainerRef = useRef(null);
   const cyRef = useRef(null);
+
+  const alerts = detection.alerts || [];
+  const chartData = Object.values(
+    alerts.reduce((acc, item) => {
+      const key = item.pattern_type || 'unknown';
+      acc[key] = acc[key] || { pattern: key, count: 0 };
+      acc[key].count += 1;
+      return acc;
+    }, {})
+  );
 
   useEffect(() => {
     if (!cyContainerRef.current) return;
@@ -21,7 +33,7 @@ export default function App() {
     const nodeIds = new Set();
     const edges = [];
 
-    (detection.alerts || []).forEach((alert, idx) => {
+    alerts.forEach((alert, idx) => {
       const accounts = alert.involved_account_ids || [];
       accounts.forEach((acc) => nodeIds.add(acc));
       for (let i = 0; i < accounts.length - 1; i++) {
@@ -30,22 +42,21 @@ export default function App() {
             id: `e_${idx}_${i}`,
             source: accounts[i],
             target: accounts[i + 1],
-            label: alert.pattern_type
+            label: alert.pattern_type,
+            alertIndex: idx
           }
         });
       }
     });
 
     const elements = [
-      ...Array.from(nodeIds).map((id) => ({
-        data: { id, label: id }
-      })),
+      ...Array.from(nodeIds).map((id) => ({ data: { id, label: id } })),
       ...edges
     ];
 
     if (cyRef.current) cyRef.current.destroy();
 
-    cyRef.current = cytoscape({
+    const cy = cytoscape({
       container: cyContainerRef.current,
       elements,
       style: [
@@ -58,31 +69,73 @@ export default function App() {
             'text-valign': 'center',
             'text-halign': 'center',
             'font-size': '10px',
-            width: 54,
-            height: 54
+            width: 56,
+            height: 56
+          }
+        },
+        {
+          selector: 'node.highlighted',
+          style: {
+            'background-color': '#dc2626',
+            'border-width': 3,
+            'border-color': '#fecaca'
           }
         },
         {
           selector: 'edge',
           style: {
             width: 2.5,
-            'line-color': '#ef4444',
-            'target-arrow-color': '#ef4444',
+            'line-color': '#94a3b8',
+            'target-arrow-color': '#94a3b8',
             'target-arrow-shape': 'triangle',
             'curve-style': 'bezier',
             label: 'data(label)',
             'font-size': '9px',
             color: '#334155'
           }
+        },
+        {
+          selector: 'edge.highlighted',
+          style: {
+            width: 4,
+            'line-color': '#dc2626',
+            'target-arrow-color': '#dc2626'
+          }
         }
       ],
       layout: { name: 'circle', padding: 30 }
     });
 
+    cy.on('tap', 'node', (evt) => {
+      const accountId = evt.target.id();
+      setSelectedAccount(accountId);
+      const match = alerts.find((a) => (a.involved_account_ids || []).includes(accountId));
+      if (match) setSelectedAlert(match);
+    });
+
+    cyRef.current = cy;
+    cy.resize();
+
     return () => {
-      if (cyRef.current) cyRef.current.destroy();
+      cy.destroy();
+      cyRef.current = null;
     };
   }, [detection]);
+
+  useEffect(() => {
+    const cy = cyRef.current;
+    if (!cy) return;
+    const activeAccounts = new Set(selectedAlert?.involved_account_ids || []);
+    const activeIndex = alerts.indexOf(selectedAlert);
+
+    cy.elements().removeClass('highlighted');
+    cy.nodes().forEach((node) => {
+      if (activeAccounts.has(node.id())) node.addClass('highlighted');
+    });
+    cy.edges().forEach((edge) => {
+      if (edge.data('alertIndex') === activeIndex) edge.addClass('highlighted');
+    });
+  }, [selectedAlert, detection]);
 
   async function handleFileUpload(e) {
     const file = e.target.files?.[0];
@@ -97,11 +150,11 @@ export default function App() {
       });
       if (!res.ok) throw new Error('Upload failed');
       const data = await res.json();
-      setUploadInfo(data);
+      setUploadInfo({ ...data, fileName: file.name });
       setStatusMsg(`Uploaded ${file.name}: ${data.accepted_count} accepted, ${data.rejected_count} rejected.`);
     } catch {
-      setUploadInfo(MOCK_UPLOAD_RESULT);
-      setStatusMsg('Backend offline — loaded mock upload summary.');
+      setUploadInfo({ ...MOCK_UPLOAD_RESULT, fileName: file.name });
+      setStatusMsg('Backend offline — loaded mock upload validation summary.');
     } finally {
       setLoading(false);
     }
@@ -115,10 +168,11 @@ export default function App() {
       const data = await res.json();
       setDetection(data);
       setSelectedAlert(data.alerts?.[0] || null);
-      setStatusMsg(`Detection complete: ${data.alerts_count ?? data.alerts?.length ?? 0} alerts.`);
+      setSelectedAccount(null);
+      setStatusMsg(`Live detection complete: ${data.alerts?.length || 0} alerts.`);
     } catch {
       setDetection(MOCK_DETECTION);
-      setSelectedAlert(MOCK_DETECTION.alerts[0]);
+      setSelectedAlert(MOCK_DETECTION.alerts[0] || null);
       setStatusMsg('Backend offline — showing mock detection results.');
     } finally {
       setLoading(false);
@@ -153,54 +207,116 @@ export default function App() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <section className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-4">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold">Transaction Network Graph</h2>
-            {uploadInfo && (
-              <span className="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">
-                Accepted: {uploadInfo.accepted_count} | Rejected: {uploadInfo.rejected_count}
-              </span>
-            )}
-          </div>
-          <div ref={cyContainerRef} className="h-[420px] w-full rounded-lg border border-slate-200 bg-slate-50" />
-        </section>
-
-        <section className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col gap-4">
-          <h2 className="font-semibold flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-red-600" />
-            Alerts ({detection.alerts?.length || 0})
-          </h2>
-
-          <div className="space-y-2 max-h-60 overflow-y-auto">
-            {(detection.alerts || []).map((alert, i) => (
-              <button
-                key={i}
-                onClick={() => setSelectedAlert(alert)}
-                className={`w-full text-left p-3 rounded-lg border text-sm transition ${
-                  selectedAlert === alert
-                    ? 'border-red-500 bg-red-50'
-                    : 'border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                <div className="flex justify-between font-medium">
-                  <span>{alert.pattern_type}</span>
-                  <span className="uppercase text-xs text-red-700">{alert.severity}</span>
-                </div>
-                <p className="text-xs text-slate-600 mt-1">{alert.short_explanation}</p>
-              </button>
-            ))}
-          </div>
-
-          {selectedAlert && (
-            <div className="border-t pt-3 text-sm space-y-1.5">
-              <h3 className="font-semibold">Evidence Details</h3>
-              <p><span className="text-slate-500">Accounts:</span> {selectedAlert.involved_account_ids?.join(', ')}</p>
-              <p><span className="text-slate-500">Transactions:</span> {selectedAlert.supporting_transaction_ids?.join(', ')}</p>
-              <p><span className="text-slate-500">Explanation:</span> {selectedAlert.short_explanation}</p>
+      <main className="max-w-7xl mx-auto space-y-6">
+        {uploadInfo && (
+          <section className="bg-white rounded-xl border border-slate-200 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div className="flex items-center gap-2 font-semibold">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                Validation Report — {uploadInfo.fileName}
+              </div>
+              <div className="flex gap-2 text-xs">
+                <span className="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">
+                  Accepted: {uploadInfo.accepted_count}
+                </span>
+                <span className="bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full">
+                  Rejected: {uploadInfo.rejected_count}
+                </span>
+              </div>
             </div>
-          )}
-        </section>
+
+            {uploadInfo.rejected_rows?.length > 0 ? (
+              <div className="text-xs bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-1">
+                <div className="font-semibold flex items-center gap-1 text-amber-800">
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  Rejected Rows
+                </div>
+                {uploadInfo.rejected_rows.slice(0, 5).map((r, idx) => (
+                  <div key={idx}>
+                    Row {r.row} ({r.transaction_id || 'no ID'}): {(r.errors || []).join('; ')}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-600">All rows passed canonical schema validation.</p>
+            )}
+          </section>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <section className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-4 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold">Transaction Network Graph</h2>
+              {selectedAccount && (
+                <span className="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">
+                  Selected node: {selectedAccount}
+                </span>
+              )}
+            </div>
+            <div
+              ref={cyContainerRef}
+              className="h-[420px] min-h-[420px] w-full rounded-lg border border-slate-200 bg-slate-50"
+            />
+
+            <div className="pt-2">
+              <h3 className="text-sm font-semibold mb-2">Alerts by Pattern Type</h3>
+              {chartData.length === 0 ? (
+                <p className="text-xs text-slate-500">No pattern counts to chart yet.</p>
+              ) : (
+                <div className="h-40 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData}>
+                      <XAxis dataKey="pattern" tick={{ fontSize: 11 }} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                      <Tooltip />
+                      <Bar dataKey="count" fill="#dc2626" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col gap-4">
+            <h2 className="font-semibold flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 text-red-600" />
+              Alerts ({alerts.length})
+            </h2>
+
+            {alerts.length === 0 ? (
+              <p className="text-sm text-slate-500">No suspicious patterns detected for this dataset.</p>
+            ) : (
+              <div className="space-y-2 max-h-64 overflow-y-auto">
+                {alerts.map((alert, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setSelectedAlert(alert)}
+                    className={`w-full text-left p-3 rounded-lg border text-sm transition ${
+                      selectedAlert === alert
+                        ? 'border-red-500 bg-red-50'
+                        : 'border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex justify-between font-medium">
+                      <span>{alert.pattern_type}</span>
+                      <span className="uppercase text-xs text-red-700">{alert.severity}</span>
+                    </div>
+                    <p className="text-xs text-slate-600 mt-1">{alert.short_explanation}</p>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {selectedAlert && (
+              <div className="border-t pt-3 text-sm space-y-1.5">
+                <h3 className="font-semibold">Evidence Details</h3>
+                <p><span className="text-slate-500">Accounts:</span> {selectedAlert.involved_account_ids?.join(', ')}</p>
+                <p><span className="text-slate-500">Transactions:</span> {selectedAlert.supporting_transaction_ids?.join(', ')}</p>
+                <p><span className="text-slate-500">Explanation:</span> {selectedAlert.short_explanation}</p>
+              </div>
+            )}
+          </section>
+        </div>
       </main>
     </div>
   );
