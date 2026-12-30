@@ -7,7 +7,7 @@ Node.js + Express REST API that handles CSV ingestion, row-level validation, in-
 ```text
 backend/
 ├── scripts/
-│   └── verify-endpoints.js      # End-to-end API + live M2/M3 pipeline verification
+│   └── verify-endpoints.js      # End-to-end API + live detection pipeline verification
 ├── src/
 │   ├── routes/
 │   │   ├── analytics.js         # GET /api/v1/analytics/summary
@@ -80,4 +80,4 @@ Implemented in [validation.js](src/services/validation.js) and [ingestion.js](sr
 npm --prefix backend test
 ```
 
-[verify-endpoints.js](scripts/verify-endpoints.js) starts Express on port `5055` and checks health, valid upload (`sample_transactions.csv`), chronological ordering, live M2/M3 detection for all 5 patterns, analytics summary, malformed CSV (`bad_transactions.csv`), empty CSV (`empty_transactions.csv`), and missing-column rejection (`400`).
+[verify-endpoints.js](scripts/verify-endpoints.js) starts Express on port `5055` and checks health, valid upload (`sample_transactions.csv`), chronological ordering, live graph/ML detection for all 5 patterns, analytics summary, malformed CSV (`bad_transactions.csv`), empty CSV (`empty_transactions.csv`), and missing-column rejection (`400`).

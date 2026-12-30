@@ -4,8 +4,6 @@
 
 Built for our Intra Club Hackathon, **FraudNet AI** ingests transaction CSVs, validates and normalizes records, constructs a directed transaction multigraph, detects bounded structural patterns (`fan_in`, `fan_out`, `cycle`, `layering`, `rapid_forwarding`), scores accounts with explainable evidence and optional unsupervised ML, and surfaces results in an interactive React investigation dashboard.
 
-> **Scope & Claim Boundary:** FraudNet AI flags suspicious activity for **human investigator review**. It does **not** prove fraud or criminal intent, and unsupervised anomaly scores are **not** calibrated fraud probabilities.
-
 ---
 
 ## Project Pipeline
@@ -16,8 +14,8 @@ flowchart TD
     B -->|"Valid txs"| C["In-Memory Store (memoryStore.js)"]
     C --> D["Label Stripping (stripLabels)"]
     D --> E["Python Bridge (intelligence/pipeline.py)"]
-    E --> F["M2 Graph Engine (MultiDiGraph + bounded detectors + clusters)"]
-    E --> G["M3 Feature Engineering (34 unlabeled features + FIFO pass-through)"]
+    E --> F["Graph Engine (MultiDiGraph + bounded detectors + clusters)"]
+    E --> G["Feature Engineering (34 unlabeled features + FIFO pass-through)"]
     G --> H["Optional Isolation Forest (>= 15 accounts)"]
     F --> I["Hybrid Risk Scorer & Mitigation (0.80 deterministic + 0.20 ML)"]
     H --> I
@@ -27,8 +25,8 @@ flowchart TD
 
 1. **Ingest & Validate** — Express parses `.csv` uploads, strips UTF-8 BOM, enforces required columns, UTC timestamps, `amount > 0`, and unique `transaction_id` values while logging invalid rows without crashing.
 2. **Strip Labels & Bridge** — Any evaluation `label` column is stripped before Express invokes `python -m intelligence.pipeline` via `stdin`/`stdout` JSON.
-3. **Graph Detection (M2)** — Builds a NetworkX `MultiDiGraph` (preserving parallel transfers), runs 5 bounded pattern detectors, and groups overlapping accounts into connected components (`NET_1`, `NET_2`, ...).
-4. **Features, ML & Risk Scoring (M3)** — Computes 34 unlabeled features with multi-currency guards and chronological FIFO pass-through, fits an optional `IsolationForest`, blends `0.80` deterministic + `0.20` ML under safety invariants, and attenuates steady merchants and payroll aggregators.
+3. **Graph Detection** — Builds a NetworkX `MultiDiGraph` (preserving parallel transfers), runs 5 bounded pattern detectors, and groups overlapping accounts into connected components (`NET_1`, `NET_2`, ...).
+4. **Features, ML & Risk Scoring** — Computes 34 unlabeled features with multi-currency guards and chronological FIFO pass-through, fits an optional `IsolationForest`, blends `0.80` deterministic + `0.20` ML under safety invariants, and attenuates steady merchants and payroll aggregators.
 5. **Investigate** — Maps canonical pattern names (`cycle` → `circular_transaction`, `rapid_forwarding` → `rapid_movement`) and renders evidence, graphs, and reports in the React UI.
 
 ---
@@ -39,20 +37,20 @@ flowchart TD
 fraudnet-ai/
 ├── backend/         # Node.js + Express REST API, CSV ingestion & Python bridge -> backend/README.md
 ├── frontend/        # React + Vite + Tailwind investigation dashboard -> frontend/README.md
-├── intelligence/    # Contracts, unified pipeline, M2 graph engine & M3 ML -> intelligence/README.md
+├── intelligence/    # Contracts, unified pipeline, graph engine & ML engine -> intelligence/README.md
 ├── risk_engine/     # Deterministic/hybrid scoring, explanations & CLI -> risk_engine/README.md
 ├── security/        # Ingestion, integrity, graph/API, prompt & audit guards -> security/README.md
 ├── sample-data/     # Synthetic CSV fixtures (sample, bad, empty)
 ├── data/            # Synthetic train/test benchmark data & evaluation report
 ├── docs/            # REST/UI/team contracts, dataset rules & methodology
-└── tests/           # Pytest suite (M2 graph + M3 ML/risk/security)
+└── tests/           # Pytest suite (graph, ML, risk scoring & security)
 ```
 
 | Module | Guide | Key Responsibility |
 | :--- | :--- | :--- |
 | `backend/` | [backend/README.md](backend/README.md) | REST API, CSV validation, in-memory store, Python subprocess bridge |
 | `frontend/` | [frontend/README.md](frontend/README.md) | 6-view investigation UI (Cytoscape, Recharts, ECharts) |
-| `intelligence/` | [intelligence/README.md](intelligence/README.md) | `pipeline.py`, `contracts.py`, M2 graph detectors, M3 34-feature ML |
+| `intelligence/` | [intelligence/README.md](intelligence/README.md) | `pipeline.py`, `contracts.py`, graph detectors, 34-feature ML |
 | `risk_engine/` | [risk_engine/README.md](risk_engine/README.md) | `[0, 100]` scoring, hard-negative mitigation, explanations, CLI |
 | `security/` | [security/README.md](security/README.md) | Standalone tested upload, SHA-256, rate/graph, prompt & audit guards |
 
@@ -81,10 +79,10 @@ Sign in on the demo login screen (seeded in [frontend/src/data/authStore.js](fro
 ### Run All Tests
 
 ```powershell
-npm --prefix backend test        # Express API + live M2/M3 pipeline E2E
+npm --prefix backend test        # Express API + live detection pipeline E2E
 npm --prefix frontend test       # Data builder unit tests
 npm --prefix frontend run build  # Production Vite build
-python -m pytest                 # M2 graph + M3 ML/risk/security suites
+python -m pytest                 # Graph, ML, risk scoring & security suites
 ```
 
 ---
@@ -116,9 +114,6 @@ All metrics below are **100% synthetic** ([evaluation_report.json](data/syntheti
 
 ---
 
-## Key Limitations & Privacy
+## Data & Privacy
 
-- **Synthetic data only:** No real customer or banking PII exists anywhere in `sample-data/` or `data/synthetic_benchmark/`. Ground-truth `label` columns are stripped before analysis.
-- **Decision support only:** High/medium alerts prioritize human review; they do not establish guilt.
-- **Multi-currency safety:** Without `fx_rates`, mixed currencies are never summed and pass-through runs strictly per currency.
-- **In-memory API state:** Restarting the Express server clears the loaded dataset and cached detection result.
+All datasets in `sample-data/` and `data/synthetic_benchmark/` are 100% synthetic with no real customer or banking PII. Any ground-truth `label` column is automatically stripped before graph construction, feature engineering, and risk scoring.

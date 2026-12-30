@@ -1,6 +1,6 @@
 # FraudNet AI — Risk Engine
 
-Bounded, explainable account risk scoring engine combining M2 graph pattern evidence, temporal/pass-through behavioral features, merchant/payroll false-positive mitigation, and optional Isolation Forest anomaly scores.
+Bounded, explainable account risk scoring engine combining graph pattern evidence, temporal/pass-through behavioral features, merchant/payroll false-positive mitigation, and optional Isolation Forest anomaly scores.
 
 ## Folder Structure
 

@@ -1,18 +1,18 @@
 # FraudNet AI — Intelligence Engine
 
-Core Python package combining canonical data contracts (`contracts.py`), the unified detection pipeline (`pipeline.py`), the **M2 Graph Engine** (`graph_engine/`), and the **M3 ML & Evaluation Engine** (`ml_engine/`).
+Core Python package combining canonical data contracts (`contracts.py`), the unified detection pipeline (`pipeline.py`), the **Graph Engine** (`graph_engine/`), and the **ML & Evaluation Engine** (`ml_engine/`).
 
 ## Folder Structure
 
 ```text
 intelligence/
 ├── contracts.py                  # Canonical validation, UTC sorting, FX guard & anti-leakage checks
-├── pipeline.py                   # Unified M2 -> M3 -> UI JSON runner (stdin/stdout)
-├── graph_engine/                 # Member 2: Graph construction & pattern detection
+├── pipeline.py                   # Unified Graph -> ML/Risk -> UI JSON runner (stdin/stdout)
+├── graph_engine/                 # Graph construction & pattern detection
 │   ├── graph_builder.py          # NetworkX MultiDiGraph builder
 │   ├── graph_features.py         # Transaction prep & account-level graph features
 │   └── pattern_detection.py      # Bounded detectors returning PatternEvidence
-└── ml_engine/                    # Member 3: Feature engineering, anomaly model & benchmark
+└── ml_engine/                    # Feature engineering, anomaly model & benchmark
     ├── anomaly_model.py          # StandardScaler + IsolationForest wrapper
     ├── evaluation.py             # Minimum matrix & chronological split benchmark
     ├── feature_engineering.py    # 34 unlabeled features & FIFO pass-through matching
@@ -35,7 +35,7 @@ Execution flow:
 4. Invokes `risk_engine.cli.run_scoring_pipeline()` for feature extraction, optional Isolation Forest scoring, and risk aggregation.
 5. Maps canonical pattern names to UI alert names (`cycle` → `circular_transaction`, `rapid_forwarding` → `rapid_movement`).
 
-## M2 Graph Engine (`graph_engine/`)
+## Graph Engine (`graph_engine/`)
 
 - **`build_graph(transactions)`** creates an `nx.MultiDiGraph` so repeated transfers between the same two accounts stay distinct edges carrying `transaction_id`, `amount`, and `timestamp`.
 - **`detect_patterns(graph, transactions)`** returns bounded `PatternEvidence` records (`max_evidence = 500`):
@@ -48,7 +48,7 @@ Execution flow:
 | `layering` | `3–4` hops within `48h`, amount ratio `0.8–1.05` |
 | `rapid_forwarding` | `>= 80%` forwarded within `30m` |
 
-## M3 ML Engine (`ml_engine/`) & Data Hygiene
+## ML Engine (`ml_engine/`) & Data Hygiene
 
 - **Zero-leakage & multi-currency safety** (`contracts.py`):
   - Reserved label columns are stripped before feature engineering and enforced via `assert_no_label_leakage()`.
