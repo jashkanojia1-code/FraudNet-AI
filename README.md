@@ -2,7 +2,27 @@
 
 **Explainable, graph-based transaction network analysis and risk scoring for flagging suspicious money-flow patterns.**
 
-Built for our Intra Club Hackathon, **FraudNet AI** ingests transaction CSVs, validates and normalizes records, constructs a directed transaction multigraph, detects bounded structural patterns (`fan_in`, `fan_out`, `cycle`, `layering`, `rapid_forwarding`), scores accounts with explainable evidence and optional unsupervised ML, and surfaces results in an interactive React investigation dashboard.
+Single-transaction threshold rules miss coordinated fraud rings—where money fans into mule hubs, cycles back to its origin, or hops through intermediaries within minutes. **FraudNet AI** turns raw transaction CSVs into directed multigraphs, detects 5 bounded money-flow typologies, scores every account with explainable evidence and optional unsupervised ML, and surfaces everything inside an interactive investigation dashboard.
+
+**Tech Stack:** `React 19` · `Vite 8` · `Tailwind CSS 4` · `Cytoscape` · `Recharts` · `ECharts` · `Node.js 20+` · `Express 5` · `Python 3.10+` · `NetworkX` · `pandas` · `scikit-learn`
+
+---
+
+## Dashboard Preview
+
+*Captured live against a 100-row synthetic transaction dataset (107 accounts, 8 detected networks, 30 pattern alerts).*
+
+| Overview | Network Explorer |
+| :---: | :---: |
+| ![Overview Dashboard](docs/screenshots/overview.png) | ![Network Explorer](docs/screenshots/network-explorer.png) |
+| KPIs, activity timeline, risk tier donut & pattern distribution | Interactive Cytoscape multigraph highlighting mule clusters |
+
+| Risk Analysis | Case Dossier (Investigations) |
+| :---: | :---: |
+| ![Risk Analysis Heatmap](docs/screenshots/risk-analysis.png) | ![Investigations Case Dossier](docs/screenshots/investigations.png) |
+| Account risk heatmap across circularity, layering, velocity & fan signals | Transaction-level proof, status triage & CSV report export |
+
+> Full pattern table view (`fraud-patterns.png`) is featured in [frontend/README.md](frontend/README.md).
 
 ---
 
@@ -25,9 +45,9 @@ flowchart TD
 
 1. **Ingest & Validate** — Express parses `.csv` uploads, strips UTF-8 BOM, enforces required columns, UTC timestamps, `amount > 0`, and unique `transaction_id` values while logging invalid rows without crashing.
 2. **Strip Labels & Bridge** — Any evaluation `label` column is stripped before Express invokes `python -m intelligence.pipeline` via `stdin`/`stdout` JSON.
-3. **Graph Detection** — Builds a NetworkX `MultiDiGraph` (preserving parallel transfers), runs 5 bounded pattern detectors, and groups overlapping accounts into connected components (`NET_1`, `NET_2`, ...).
+3. **Graph Detection** — Builds a NetworkX `MultiDiGraph` (preserving parallel transfers), runs 5 bounded pattern detectors (`fan_in`, `fan_out`, `cycle`, `layering`, `rapid_forwarding`), and groups overlapping accounts into connected components (`NET_1`, `NET_2`, ...).
 4. **Features, ML & Risk Scoring** — Computes 34 unlabeled features with multi-currency guards and chronological FIFO pass-through, fits an optional `IsolationForest`, blends `0.80` deterministic + `0.20` ML under safety invariants, and attenuates steady merchants and payroll aggregators.
-5. **Investigate** — Maps canonical pattern names (`cycle` → `circular_transaction`, `rapid_forwarding` → `rapid_movement`) and renders evidence, graphs, and reports in the React UI.
+5. **Investigate** — Maps canonical pattern names (`cycle` → `circular_transaction`, `rapid_forwarding` → `rapid_movement`) and renders evidence, graphs, heatmaps, and exportable reports in the React UI.
 
 ---
 
@@ -42,7 +62,7 @@ fraudnet-ai/
 ├── security/        # Ingestion, integrity, graph/API, prompt & audit guards -> security/README.md
 ├── sample-data/     # Synthetic CSV fixtures (sample, bad, empty)
 ├── data/            # Synthetic train/test benchmark data & evaluation report
-├── docs/            # REST/UI/team contracts, dataset rules & methodology
+├── docs/            # REST/UI/team contracts, dataset rules, methodology & screenshots
 └── tests/           # Pytest suite (graph, ML, risk scoring & security)
 ```
 
@@ -60,25 +80,39 @@ fraudnet-ai/
 
 **Prerequisites:** Node.js 20+, Python 3.10+
 
+### 1. Install Dependencies
+
+**Windows (PowerShell):**
 ```powershell
-# 1. Install dependencies
 python -m pip install -r requirements.txt
 npm --prefix backend install
 npm --prefix frontend install
 Copy-Item backend\.env.example backend\.env
+```
 
-# 2. Start Backend (Terminal 1 -> http://localhost:5000)
+**macOS / Linux:**
+```bash
+python3 -m pip install -r requirements.txt
+npm --prefix backend install
+npm --prefix frontend install
+cp backend/.env.example backend/.env
+```
+
+### 2. Run Locally (two terminals)
+
+```bash
+# Terminal 1 — Backend API (http://localhost:5000)
 npm --prefix backend start
 
-# 3. Start Frontend (Terminal 2 -> http://localhost:5173)
+# Terminal 2 — Frontend Dashboard (http://localhost:5173)
 npm --prefix frontend run dev
 ```
 
 Sign in on the demo login screen (seeded in [frontend/src/data/authStore.js](frontend/src/data/authStore.js)), upload [sample-data/sample_transactions.csv](sample-data/sample_transactions.csv), and explore the dashboard.
 
-### Run All Tests
+### 3. Run All Tests
 
-```powershell
+```bash
 npm --prefix backend test        # Express API + live detection pipeline E2E
 npm --prefix frontend test       # Data builder unit tests
 npm --prefix frontend run build  # Production Vite build

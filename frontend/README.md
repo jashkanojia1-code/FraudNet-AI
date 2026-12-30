@@ -46,6 +46,18 @@ From [src/data/navigation.js](src/data/navigation.js):
 5. **Investigations** — Account triage modal and exportable investigation reports
 6. **Advanced Analytics** — Centrality, community detection, temporal analysis, behavioral signals, and model metrics
 
+## Screenshots
+
+| Overview | Fraud Patterns |
+| :---: | :---: |
+| ![Overview](../docs/screenshots/overview.png) | ![Fraud Patterns](../docs/screenshots/fraud-patterns.png) |
+
+| Network Explorer | Risk Analysis |
+| :---: | :---: |
+| ![Network Explorer](../docs/screenshots/network-explorer.png) | ![Risk Analysis](../docs/screenshots/risk-analysis.png) |
+
+![Investigations Case Dossier](../docs/screenshots/investigations.png)
+
 ## Setup & Run
 
 ```powershell

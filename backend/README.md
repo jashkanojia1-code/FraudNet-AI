@@ -55,6 +55,32 @@ Full schema examples: [docs/api-contract.md](../docs/api-contract.md) and [docs/
 | `GET` | `/api/v1/detection/latest` | Return cached result from the last detection run (`404` if none yet) |
 | `GET` | `/api/v1/analytics/summary` | Transaction/account counts, `volume_by_currency`, `networks_found`, `alerts_count` |
 
+### Sample Response (`POST /api/v1/detection/run`)
+
+```json
+{
+  "summary": {
+    "total_transactions": 100,
+    "networks_found": 8,
+    "alerts_count": 30,
+    "engine_connected": true
+  },
+  "networks": [
+    { "network_id": "NET_1", "accounts": ["ACC066", "ACC067", "ACC068", "ACC069"], "alert_count": 6 }
+  ],
+  "alerts": [
+    {
+      "pattern_type": "circular_transaction",
+      "severity": "high",
+      "involved_account_ids": ["ACC066", "ACC067", "ACC068", "ACC069"],
+      "time_window": { "start": "2026-12-11T02:30:00+00:00", "end": "2026-12-11T03:06:00+00:00" },
+      "supporting_transaction_ids": ["FRAUD0042", "FRAUD0043", "FRAUD0044", "FRAUD0045"],
+      "short_explanation": "Funds returned to ACC066 after 4 chronological transfers"
+    }
+  ]
+}
+```
+
 ## CSV Validation & Processing
 
 Implemented in [validation.js](src/services/validation.js) and [ingestion.js](src/services/ingestion.js):
